@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="MoleTracker" />
   <meta name="theme-color" id="themeColorMeta" content="#0f766e" />
+  <meta name="app-version" content="1.4.0" />
   <title>MoleTracker — Personal Skin &amp; Mole Monitor</title>
   <style>
     :root {
@@ -111,7 +112,7 @@
 
     /* Header */
     .app-header {
-      padding: calc(12px + var(--safe-top)) 14px 12px;
+      padding: max(6px, calc(var(--safe-top) - 12px)) 14px 8px;
       background: var(--card);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -150,7 +151,7 @@
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 12px 14px calc(86px + var(--safe-bottom));
+      padding: 10px 14px max(68px, calc(64px + var(--safe-bottom) - 14px));
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
@@ -163,7 +164,7 @@
       background: var(--nav-bg);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 8px 8px calc(8px + var(--safe-bottom));
+      padding: 6px 8px max(6px, calc(var(--safe-bottom) - 18px));
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
@@ -558,6 +559,18 @@
       display: none; overflow-y: auto; padding: 18px;
     }
     #printOverlay.open { display: block; }
+
+    /* Reminder & Update Banners */
+    .app-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; font-size: 11px; border-bottom: 1px solid var(--border);
+      flex-shrink: 0; z-index: 19;
+    }
+    .app-banner.open { display: flex; }
+    .app-banner.backup { background: var(--amber-soft); color: var(--text); border-bottom-color: rgba(217, 119, 6, 0.35); }
+    .app-banner.update { background: var(--primary-tint); color: var(--primary-dark); border-bottom-color: var(--primary-border); }
+    .banner-text { flex: 1; min-width: 0; line-height: 1.3; }
+    .banner-actions { display: flex; gap: 5px; flex-shrink: 0; }
     @media print {
       #app, .modal-backdrop, #smartCameraModal, #toast { display: none !important; }
       #printOverlay { display: block !important; position: static !important; padding: 0 !important; }
@@ -601,6 +614,30 @@
         </button>
       </div>
     </header>
+
+    <!-- Live Update Available Banner -->
+    <div id="updateAvailableBanner" class="app-banner update" role="status">
+      <div class="banner-text">
+        <strong id="updateBannerTitle">Update available</strong>
+        <div id="updateBannerSub" style="font-size:10px;opacity:0.9;">A newer version is deployed on GitHub Pages.</div>
+      </div>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="applyAppUpdate()">Update Now</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="dismissUpdateBanner()">Later</button>
+      </div>
+    </div>
+
+    <!-- Automatic 30-Day Backup Reminder Banner -->
+    <div id="backupReminderBanner" class="app-banner backup" role="status">
+      <div class="banner-text">
+        <strong style="color:var(--amber);">Backup Reminder</strong>
+        <div id="backupBannerSub" style="font-size:10px;color:var(--text-secondary);">Export a JSON copy of your photos to keep them safe.</div>
+      </div>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportBackup()">Back Up Now</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="dismissBackupBanner()">Dismiss</button>
+      </div>
+    </div>
 
     <!-- Main Content -->
     <main class="app-main">
@@ -962,7 +999,21 @@
           </div>
           <button class="btn btn-secondary btn-full" style="margin-bottom:8px;" onclick="openPrintReport()">Printable Dermatologist Report</button>
           <button class="btn btn-danger btn-full" onclick="confirmClearAll()">Clear All Data / Start Fresh</button>
-          <p id="storageNote" style="font-size:10px;color:var(--text-muted);text-align:center;margin:8px 0 0;"></p>
+          <p id="lastBackupStatus" style="font-size:11px;font-weight:700;color:var(--text-secondary);text-align:center;margin:10px 0 4px;">Last backup: Never</p>
+          <p id="storageNote" style="font-size:10px;color:var(--text-muted);text-align:center;margin:2px 0 0;"></p>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:6px;">
+            <h2 style="font-size:14px;font-weight:800;margin:0;">App Updates</h2>
+            <span id="appVersionBadge" class="badge badge-teal">v1.4.0</span>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin:0 0 8px;">
+            Deployed via GitHub Pages:<br/>
+            <a href="https://deanp1988.github.io/molecheck/" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;word-break:break-all;">https://deanp1988.github.io/molecheck/</a>
+          </p>
+          <button id="checkUpdatesBtn" type="button" class="btn btn-secondary btn-full" onclick="checkForUpdates(true)">Check for Updates</button>
+          <p id="updateCheckStatus" style="font-size:10.5px;color:var(--text-muted);text-align:center;margin:8px 0 0;">Current version: v1.4.0</p>
         </div>
 
         <div class="card disclaimer-card">
@@ -1322,6 +1373,12 @@
     const DB_NAME = 'MoleTrackerDB';
     const STORE_NAME = 'moles';
     const CV_SIZE = 512;
+    const APP_VERSION = '1.4.0';
+    const GITHUB_PAGES_URL = 'https://deanp1988.github.io/molecheck/';
+    const BACKUP_KEY = 'moletracker_last_backup';
+    const BACKUP_SNOOZE_KEY = 'moletracker_backup_snooze';
+    const BACKUP_REMINDER_DAYS = 30;
+    const BACKUP_SNOOZE_DAYS = 7;
 
     let db = null;
     let useMemoryFallback = false;
@@ -1670,6 +1727,120 @@
       document.getElementById('storageNote').textContent = useMemoryFallback
         ? 'Running in preview memory mode (IndexedDB restricted).'
         : `Stored privately on device • ${moles.length} mole(s) saved.`;
+      updateBackupStatusUI();
+    }
+
+    /* ============================================================
+       5b. 30-DAY BACKUP REMINDER & GITHUB PAGES UPDATE CHECKER
+       ============================================================ */
+    function getLastBackupTime() {
+      try {
+        const val = localStorage.getItem(BACKUP_KEY);
+        const n = val ? parseInt(val, 10) : 0;
+        return Number.isFinite(n) ? n : 0;
+      } catch (e) { return 0; }
+    }
+
+    function updateBackupStatusUI() {
+      const statusEl = document.getElementById('lastBackupStatus');
+      const banner = document.getElementById('backupReminderBanner');
+      const subEl = document.getElementById('backupBannerSub');
+      const last = getLastBackupTime();
+      let snoozeUntil = 0;
+      try { snoozeUntil = parseInt(localStorage.getItem(BACKUP_SNOOZE_KEY) || '0', 10) || 0; } catch (e) {}
+
+      if (last > 0) {
+        const daysAgo = Math.floor((Date.now() - last) / 86400000);
+        const dateStr = new Date(last).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        if (statusEl) statusEl.textContent = `Last backup: ${dateStr} (${daysAgo === 0 ? 'today' : daysAgo + ' day' + (daysAgo === 1 ? '' : 's') + ' ago'})`;
+        const shouldRemind = daysAgo >= BACKUP_REMINDER_DAYS && Date.now() > snoozeUntil;
+        if (banner) {
+          banner.classList.toggle('open', shouldRemind);
+          if (subEl && shouldRemind) subEl.textContent = `It's been ${daysAgo} days since your last JSON export.`;
+        }
+      } else {
+        if (statusEl) statusEl.textContent = 'Last backup: Never exported';
+        const shouldRemind = moles.length > 0 && Date.now() > snoozeUntil;
+        if (banner) {
+          banner.classList.toggle('open', shouldRemind);
+          if (subEl && shouldRemind) subEl.textContent = 'You have tracked moles — export a JSON backup to keep your photos safe.';
+        }
+      }
+    }
+
+    function dismissBackupBanner() {
+      try {
+        localStorage.setItem(BACKUP_SNOOZE_KEY, String(Date.now() + BACKUP_SNOOZE_DAYS * 86400000));
+      } catch (e) {}
+      document.getElementById('backupReminderBanner').classList.remove('open');
+      showToast('Backup reminder snoozed for 7 days');
+    }
+
+    function compareVersions(a, b) {
+      const pa = String(a || '0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const diff = (pa[i] || 0) - (pb[i] || 0);
+        if (diff !== 0) return diff;
+      }
+      return 0;
+    }
+
+    async function checkForUpdates(manual = false) {
+      const btn = document.getElementById('checkUpdatesBtn');
+      const statusEl = document.getElementById('updateCheckStatus');
+      if (btn && manual) { btn.disabled = true; btn.textContent = 'Checking...'; }
+      if (statusEl) statusEl.textContent = `Checking GitHub Pages for updates... (v${APP_VERSION})`;
+
+      try {
+        const res = await fetch(`${GITHUB_PAGES_URL}?vcheck=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const html = await res.text();
+        const match = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+        const remoteVersion = match ? match[1].trim() : null;
+
+        if (remoteVersion && compareVersions(remoteVersion, APP_VERSION) > 0) {
+          document.getElementById('updateBannerTitle').textContent = `Update available (v${remoteVersion})`;
+          document.getElementById('updateBannerSub').textContent = `You have v${APP_VERSION} • Tap Update Now to refresh from GitHub Pages.`;
+          document.getElementById('updateAvailableBanner').classList.add('open');
+          if (statusEl) statusEl.textContent = `Newer version found: v${remoteVersion} (current: v${APP_VERSION})`;
+          if (manual) showToast(`Update v${remoteVersion} available!`);
+        } else if (remoteVersion) {
+          if (statusEl) statusEl.textContent = `You're up to date (v${APP_VERSION}).`;
+          if (manual) showToast('App is up to date');
+        } else {
+          const localLen = document.documentElement.outerHTML.length;
+          const differs = Math.abs(html.length - localLen) > 1200;
+          if (differs) {
+            document.getElementById('updateBannerTitle').textContent = 'Update available on GitHub';
+            document.getElementById('updateBannerSub').textContent = `Current: v${APP_VERSION} • A newer build appears to be deployed.`;
+            document.getElementById('updateAvailableBanner').classList.add('open');
+            if (statusEl) statusEl.textContent = `A different build is live on GitHub Pages (current: v${APP_VERSION}).`;
+          } else {
+            if (statusEl) statusEl.textContent = `You're up to date (v${APP_VERSION}).`;
+            if (manual) showToast('App is up to date');
+          }
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Offline or unable to reach GitHub Pages right now (v${APP_VERSION}).`;
+        if (manual) showToast('Unable to reach GitHub Pages right now');
+      } finally {
+        if (btn && manual) { btn.disabled = false; btn.textContent = 'Check for Updates'; }
+      }
+    }
+
+    function dismissUpdateBanner() {
+      document.getElementById('updateAvailableBanner').classList.remove('open');
+    }
+
+    async function applyAppUpdate() {
+      try {
+        if ('caches' in window && caches.keys) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      window.location.href = `${GITHUB_PAGES_URL}?updated=${Date.now()}`;
     }
 
     function updateStats() {
@@ -2581,6 +2752,11 @@
       a.href = URL.createObjectURL(blob);
       a.download = `moletracker-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
+      try {
+        localStorage.setItem(BACKUP_KEY, String(Date.now()));
+        localStorage.removeItem(BACKUP_SNOOZE_KEY);
+      } catch (e) {}
+      updateBackupStatusUI();
       showToast('Backup exported');
     }
 
@@ -2633,6 +2809,9 @@
       const existing = await dbGetAll();
       if (!existing.length) await seedDemoData();
       await refreshAll();
+      const verBadge = document.getElementById('appVersionBadge');
+      if (verBadge) verBadge.textContent = 'v' + APP_VERSION;
+      setTimeout(() => checkForUpdates(false), 1200);
     });
   </script>
 </body>
