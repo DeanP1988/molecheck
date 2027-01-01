@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MoleTracker" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f766e" />
+  <title>MoleTracker — Personal Skin &amp; Mole Monitor</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #0d9488;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-tint: #f0fdfa;
+      --primary-border: #99f6e4;
+      --outer-bg: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-subtle: #f1f5f9;
+      --input-bg: #f8fafc;
+      --input-border: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --map-bg-top: #f1f5f9;
+      --map-bg-bot: #f8fafc;
+      --seg-bg: #e2e8f0;
+      --seg-text: #475569;
+      --seg-active-bg: #ffffff;
+      --chip-bg: #ffffff;
+      --chip-text: #475569;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark {
+      --primary: #14b8a6;
+      --primary-light: #2dd4bf;
+      --primary-dark: #5eead4;
+      --primary-soft: #134e4a;
+      --primary-tint: #0f2928;
+      --primary-border: #115e59;
+      --outer-bg: #020617;
+      --bg: #0b1120;
+      --card: #131c2e;
+      --card-subtle: #1e293b;
+      --input-bg: #0f172a;
+      --input-border: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #243046;
+      --nav-bg: rgba(19, 28, 46, 0.96);
+      --map-bg-top: #131c2e;
+      --map-bg-bot: #0f172a;
+      --seg-bg: #1e293b;
+      --seg-text: #94a3b8;
+      --seg-active-bg: #0f172a;
+      --chip-bg: #1e293b;
+      --chip-text: #cbd5e1;
+      --red: #f87171;
+      --red-soft: #450a0a;
+      --amber: #fbbf24;
+      --amber-soft: #451a03;
+      --green: #4ade80;
+      --green-soft: #052e16;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--outer-bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 36px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+      transition: background 0.2s ease;
+    }
+
+    /* Header */
+    .app-header {
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0f766e, #115e59);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.35);
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: var(--text); }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .privacy-pill {
+      font-size: 10px; font-weight: 700; color: var(--primary-dark);
+      background: var(--primary-tint); border: 1px solid var(--primary-border);
+      padding: 4px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .theme-btn {
+      width: 32px; height: 32px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-subtle);
+      color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .theme-btn:active { transform: scale(0.94); }
+
+    /* Main Scroll Area */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px calc(86px + var(--safe-bottom));
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 30;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 4px; border-radius: 12px; cursor: pointer;
+      font-size: 10px; font-weight: 600; transition: all 0.15s;
+    }
+    .nav-btn.active { color: var(--primary); background: var(--primary-tint); font-weight: 700; }
+    .nav-btn svg { width: 21px; height: 21px; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px;
+      box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 6px; text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.15; }
+    .stat-val.amber { color: var(--amber); }
+    .stat-val.teal { color: var(--primary); font-size: 12px; padding-top: 3px; }
+    .stat-lbl { font-size: 10px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+    /* Segmented Toggles & Chips */
+    .seg-group {
+      display: inline-flex; background: var(--seg-bg); padding: 3px;
+      border-radius: 12px; gap: 2px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--seg-text);
+      font-size: 11px; font-weight: 700; padding: 6px 9px;
+      border-radius: 9px; cursor: pointer; transition: all 0.15s;
+    }
+    .seg-btn.active { background: var(--seg-active-bg); color: var(--primary-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+    .chips-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none; margin-bottom: 10px;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--chip-bg);
+      color: var(--chip-text); font-size: 11px; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+    }
+    .chip.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 14px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: var(--card-subtle); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(220, 38, 38, 0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* Interactive 3D Body Map */
+    .map-card { padding: 10px; position: relative; }
+    .map-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .map-viewport {
+      position: relative; width: 100%; max-width: 310px; aspect-ratio: 3 / 5;
+      margin: 0 auto; overflow: hidden; border-radius: 14px;
+      background: linear-gradient(180deg, var(--map-bg-top) 0%, var(--map-bg-bot) 100%);
+      border: 1px dashed var(--input-border); touch-action: none;
+    }
+    .map-stage {
+      width: 100%; height: 100%; position: relative;
+      transform-origin: center center; transition: transform 0.18s ease-out;
+    }
+    .map-stage.interacting { transition: none; }
+    .map-zoom-controls {
+      position: absolute; right: 14px; top: 52px; z-index: 15;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .zoom-btn {
+      width: 32px; height: 32px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-weight: 800; font-size: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .zoom-btn.text { font-size: 10px; color: var(--primary); }
+
+    /* Pins */
+    .pins-layer { position: absolute; inset: 0; pointer-events: none; }
+    .mole-pin {
+      position: absolute; width: 26px; height: 26px; border-radius: 50%;
+      transform: translate(-50%, -50%); pointer-events: auto;
+      border: 2.5px solid #fff; color: #fff; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35); cursor: pointer;
+      touch-action: none; padding: 0;
+    }
+    .mole-pin.stable { background: #16a34a; }
+    .mole-pin.monitoring { background: #d97706; }
+    .mole-pin.flagged { background: #dc2626; }
+    .mole-pin.overdue { animation: pulseRing 2s infinite; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.65); }
+      70% { box-shadow: 0 0 0 10px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+    .map-legend {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      font-size: 10px; color: var(--text-muted); margin-top: 8px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-stable { background: var(--green-soft); color: var(--green); }
+    .badge-monitoring { background: var(--amber-soft); color: var(--amber); }
+    .badge-flagged { background: var(--red-soft); color: var(--red); }
+    .badge-teal { background: var(--primary-tint); color: var(--primary-dark); border: 1px solid var(--primary-border); }
+    .badge-gray { background: var(--card-subtle); color: var(--text-secondary); }
+
+    /* Mole List */
+    .mole-item {
+      display: flex; gap: 11px; align-items: center; cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 10px; margin-bottom: 9px; box-shadow: var(--shadow);
+    }
+    .mole-thumb {
+      width: 60px; height: 60px; border-radius: 12px; object-fit: cover;
+      background: var(--card-subtle); border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .mole-info { flex: 1; min-width: 0; }
+    .mole-name { font-size: 13.5px; font-weight: 700; margin: 0 0 2px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mole-meta { font-size: 11px; color: var(--text-muted); margin: 0 0 5px; }
+
+    /* Form Controls */
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--input-border); border-radius: 11px;
+      padding: 9px 11px; font-size: 13px; font-family: inherit;
+      background: var(--input-bg); color: var(--text); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    /* Modals & Bottom Sheet */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.6);
+      display: none; align-items: flex-end; justify-content: center;
+      z-index: 60; padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 92vh;
+      background: var(--card); color: var(--text);
+      border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-header {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .modal-body { padding: 14px 16px calc(18px + var(--safe-bottom)); overflow-y: auto; }
+    .icon-close {
+      border: none; background: var(--card-subtle); width: 30px; height: 30px;
+      border-radius: 50%; font-size: 16px; color: var(--text-secondary); cursor: pointer;
+    }
+
+    /* Quick-Preview Bottom Sheet */
+    #quickPreview {
+      position: absolute; left: 10px; right: 10px; bottom: calc(74px + var(--safe-bottom));
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      padding: 10px; display: none; gap: 10px; align-items: center; z-index: 40;
+      animation: slideUp 0.18s ease-out;
+    }
+    #quickPreview.open { display: flex; }
+
+    /* Compare Tool & CV Metrics */
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .compare-img-box {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 12px;
+      overflow: hidden; border: 1px solid var(--border); background: #0f172a;
+    }
+    .compare-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .compare-label {
+      position: absolute; left: 6px; bottom: 6px;
+      background: rgba(15, 23, 42, 0.78); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      z-index: 6;
+    }
+    .overlay-stage {
+      position: relative; width: 100%; aspect-ratio: 1 / 1;
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+      background: #0f172a; touch-action: none; user-select: none;
+    }
+    .overlay-stage img, .overlay-stage canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .curtain-handle {
+      position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
+      box-shadow: 0 0 8px rgba(0,0,0,0.5); z-index: 10; pointer-events: none;
+    }
+    .curtain-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 28px; height: 28px; border-radius: 50%; background: var(--primary);
+      border: 2px solid #fff; color: #fff; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .metric-card {
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 7px 6px; text-align: center;
+    }
+    .metric-val { font-size: 13px; font-weight: 800; color: var(--text); }
+    .metric-val.warn { color: var(--amber); }
+    .metric-val.alert { color: var(--red); }
+    .metric-val.ok { color: var(--green); }
+    .metric-lbl { font-size: 9.5px; color: var(--text-muted); font-weight: 600; margin-top: 1px; }
+
+    .ai-toggle-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: var(--primary-tint); border: 1px solid var(--primary-border);
+      border-radius: 11px; padding: 7px 10px; margin-top: 9px;
+      font-size: 11px; font-weight: 700; color: var(--primary-dark);
+    }
+    .ai-toggle-bar label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; margin: 0; }
+    .ai-toggle-bar input[type="checkbox"] { accent-color: var(--primary); }
+
+    details.finetune-box {
+      margin-top: 9px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--input-bg); padding: 7px 10px;
+    }
+    details.finetune-box summary {
+      font-size: 11px; font-weight: 700; color: var(--text-secondary); cursor: pointer;
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.finetune-box summary::-webkit-details-marker { display: none; }
+    .ft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .ft-item label { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--text-secondary); margin-bottom: 2px; }
+    .ft-item input[type="range"] { width: 100%; accent-color: var(--primary); margin: 0; }
+
+    /* Photo Dropzone */
+    .photo-drop {
+      position: relative; width: 100%; height: 170px;
+      border: 2px dashed var(--input-border); border-radius: 14px;
+      background: var(--input-bg); overflow: hidden; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .photo-drop img.preview { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; z-index: 2; }
+    .photo-drop img.ghost { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .photo-drop .prompt { position: relative; z-index: 4; background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; font-size: 11px; color: var(--text-secondary); }
+
+    .quality-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700;
+    }
+
+    /* Live AI Smart Camera Coach */
+    #smartCameraModal {
+      position: fixed; inset: 0; background: #020617; z-index: 80;
+      display: none; flex-direction: column; overflow: hidden; color: #fff;
+    }
+    #smartCameraModal.open { display: flex; }
+    .cam-top-bar {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(180deg, rgba(2,6,23,0.78) 0%, rgba(2,6,23,0) 100%);
+    }
+    .cam-icon-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15,23,42,0.58); color: #fff;
+      backdrop-filter: blur(8px); border-radius: 999px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .cam-stage {
+      position: relative; flex: 1; width: 100%; overflow: hidden;
+      background: #0f172a; display: flex; align-items: center; justify-content: center;
+    }
+    #camVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #camGhostOverlay {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.32; pointer-events: none; display: none;
+    }
+    .cam-reticle-wrap {
+      position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: center; pointer-events: none;
+    }
+    .cam-reticle-svg {
+      width: 64vw; max-width: 250px; aspect-ratio: 1 / 1;
+      transition: filter 0.2s ease;
+    }
+    .cam-reticle-svg.ready { filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.75)); }
+    .cam-fallback-box {
+      position: absolute; inset: 24px; display: none; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      background: rgba(15,23,42,0.92); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px; padding: 24px; z-index: 6;
+    }
+    .cam-bottom-hud {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 10;
+      padding: 14px 14px calc(18px + var(--safe-bottom));
+      background: linear-gradient(0deg, rgba(2,6,23,0.92) 0%, rgba(2,6,23,0.65) 68%, rgba(2,6,23,0) 100%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .cam-coach-pill {
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      letter-spacing: -0.01em; backdrop-filter: blur(8px);
+      background: rgba(15,23,42,0.82); border: 1.5px solid #f59e0b; color: #fef3c7;
+    }
+    .cam-coach-pill.ready { background: rgba(6,78,59,0.9); border-color: #10b981; color: #ecfdf5; }
+    .cam-coach-pill.bad { background: rgba(127,29,29,0.9); border-color: #ef4444; color: #fee2e2; }
+    .cam-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .cam-chip {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.2); color: #e2e8f0;
+    }
+    .cam-chip.ok { border-color: #10b981; color: #6ee7b7; background: rgba(6,78,59,0.65); }
+    .cam-chip.warn { border-color: #f59e0b; color: #fde68a; background: rgba(120,53,15,0.65); }
+    .cam-chip.bad { border-color: #ef4444; color: #fca5a5; background: rgba(127,29,29,0.65); }
+    .cam-controls {
+      width: 100%; display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; gap: 10px;
+    }
+    .cam-shutter {
+      width: 72px; height: 72px; border-radius: 50%; padding: 5px;
+      border: 4px solid #f59e0b; background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+    .cam-shutter:active { transform: scale(0.94); }
+    .cam-shutter-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; }
+    .cam-shutter.ready { border-color: #10b981; animation: shutterPulse 1.5s infinite; }
+    .cam-shutter.ready .cam-shutter-inner { background: #ecfdf5; }
+    @keyframes shutterPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.65); }
+      70% { box-shadow: 0 0 0 12px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+
+    /* Guide ABCDE */
+    .abcde-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .abcde-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+      border-radius: 10px; background: var(--input-bg); border: 1px solid var(--border);
+      font-size: 11.5px; cursor: pointer; color: var(--text);
+    }
+    .abcde-letter {
+      width: 24px; height: 24px; border-radius: 8px; background: var(--primary-tint);
+      color: var(--primary-dark); font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .disclaimer-card { background: var(--amber-soft); border-color: rgba(217, 119, 6, 0.35); color: var(--text); }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: calc(16px + var(--safe-top)); left: 50%;
+      transform: translateX(-50%); background: #0f172a; color: #fff;
+      font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3); z-index: 100; display: none;
+    }
+
+    /* Print Report */
+    #printOverlay {
+      position: fixed; inset: 0; background: #fff; color: #0f172a; z-index: 90;
+      display: none; overflow-y: auto; padding: 18px;
+    }
+    #printOverlay.open { display: block; }
+    @media print {
+      #app, .modal-backdrop, #smartCameraModal, #toast { display: none !important; }
+      #printOverlay { display: block !important; position: static !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      body, html { background: #fff !important; color: #0f172a !important; height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">MoleTracker</h1>
+          <p class="brand-sub">Private Skin Monitoring</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="privacy-pill">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          On-Device
+        </span>
+        <button id="themeToggleBtn" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark or light mode" title="Toggle Dark/Light Mode">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- ==================== TAB 1: BODY MAP ==================== -->
+      <section id="tab-map" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="statTotal" class="stat-val">0</div>
+            <div class="stat-lbl">Total Tracked</div>
+          </div>
+          <div class="stat-box">
+            <div id="statDue" class="stat-val amber">0</div>
+            <div class="stat-lbl">Due / Overdue</div>
+          </div>
+          <div class="stat-box">
+            <div id="statLast" class="stat-val teal">—</div>
+            <div class="stat-lbl">Last Check</div>
+          </div>
+        </div>
+
+        <div class="map-toolbar">
+          <div class="seg-group">
+            <button id="btnViewFront" class="seg-btn active" onclick="setBodyView('front')">Front (<span id="frontCount">0</span>)</button>
+            <button id="btnViewBack" class="seg-btn" onclick="setBodyView('back')">Back (<span id="backCount">0</span>)</button>
+          </div>
+          <div class="seg-group">
+            <button id="modeAddBtn" class="seg-btn active" onclick="setMapMode('add')">+ Add Pin</button>
+            <button id="modeMoveBtn" class="seg-btn" onclick="setMapMode('move')">Move</button>
+          </div>
+        </div>
+
+        <div class="chips-row" id="mapStatusChips">
+          <button class="chip active" data-status="all" onclick="setMapFilter('all')">All</button>
+          <button class="chip" data-status="overdue" onclick="setMapFilter('overdue')">Overdue</button>
+          <button class="chip" data-status="monitoring" onclick="setMapFilter('monitoring')">Monitoring</button>
+          <button class="chip" data-status="flagged" onclick="setMapFilter('flagged')">Flagged</button>
+        </div>
+
+        <div class="card map-card">
+          <div class="row" style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:6px;padding:0 4px;">
+            <span id="mapSideText">ANTERIOR (FRONT)</span>
+            <span id="mapModeHint">Tap body to drop a pin</span>
+          </div>
+
+          <div class="map-zoom-controls">
+            <button class="zoom-btn" onclick="zoomMap(0.45)" aria-label="Zoom in">+</button>
+            <button class="zoom-btn" onclick="zoomMap(-0.45)" aria-label="Zoom out">−</button>
+            <button class="zoom-btn text" onclick="resetMapZoom()" aria-label="Reset zoom">1×</button>
+          </div>
+
+          <div id="mapViewport" class="map-viewport">
+            <div id="mapStage" class="map-stage">
+              <div id="bodySvgHost" style="width:100%;height:100%;cursor:crosshair;">
+                <!-- SINGLE SVG with permanent shared <defs> outside Front & Back <g> groups -->
+                <svg id="bodySvg" viewBox="0 0 300 500" style="width:100%;height:100%;display:block;" aria-label="Interactive 3D body map">
+                  <defs>
+                    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.28"/>
+                      <stop offset="65%" stop-color="#0f172a" stop-opacity="0.1"/>
+                      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="skinTorsoFront" x1="18%" y1="5%" x2="88%" y2="95%">
+                      <stop offset="0%" stop-color="#f7dfd0"/>
+                      <stop offset="32%" stop-color="#e9c4ae"/>
+                      <stop offset="68%" stop-color="#d4a48a"/>
+                      <stop offset="100%" stop-color="#b9836a"/>
+                    </linearGradient>
+                    <radialGradient id="skinHead3D" cx="40%" cy="32%" r="62%">
+                      <stop offset="0%" stop-color="#fce8dc"/>
+                      <stop offset="45%" stop-color="#eac4ae"/>
+                      <stop offset="82%" stop-color="#ce9a80"/>
+                      <stop offset="100%" stop-color="#b37b61"/>
+                    </radialGradient>
+                    <linearGradient id="limbL" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#b9836a"/>
+                      <stop offset="28%" stop-color="#ecc7b1"/>
+                      <stop offset="56%" stop-color="#f5d9c8"/>
+                      <stop offset="85%" stop-color="#d3a187"/>
+                      <stop offset="100%" stop-color="#b37c63"/>
+                    </linearGradient>
+                    <linearGradient id="limbR" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#b37c63"/>
+                      <stop offset="18%" stop-color="#d3a187"/>
+                      <stop offset="46%" stop-color="#f5d9c8"/>
+                      <stop offset="74%" stop-color="#ecc7b1"/>
+                      <stop offset="100%" stop-color="#b9836a"/>
+                    </linearGradient>
+                    <radialGradient id="specGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#fff7f2" stop-opacity="0.72"/>
+                      <stop offset="55%" stop-color="#fff2ea" stop-opacity="0.22"/>
+                      <stop offset="100%" stop-color="#fff2ea" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="aoDark" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#7c4b36" stop-opacity="0.45"/>
+                      <stop offset="60%" stop-color="#8c5840" stop-opacity="0.16"/>
+                      <stop offset="100%" stop-color="#8c5840" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="neckShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#6e3f2c" stop-opacity="0.52"/>
+                      <stop offset="55%" stop-color="#9e684e" stop-opacity="0.16"/>
+                      <stop offset="100%" stop-color="#9e684e" stop-opacity="0"/>
+                    </linearGradient>
+                    <filter id="softBlur" x="-25%" y="-25%" width="150%" height="150%">
+                      <feGaussianBlur stdDeviation="2.6"/>
+                    </filter>
+                    <filter id="bodyDrop" x="-15%" y="-8%" width="130%" height="118%">
+                      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0f172a" flood-opacity="0.16"/>
+                    </filter>
+                  </defs>
+
+                  <!-- FRONT 3D FIGURE -->
+                  <g id="svgFront" style="display:inline;" aria-label="Anterior 3D body map">
+                    <ellipse cx="150" cy="481" rx="74" ry="9" fill="url(#floorShadow)"/>
+                    <g filter="url(#bodyDrop)">
+                      <ellipse cx="123" cy="48" rx="4.2" ry="8.5" fill="#d9aa90" stroke="#9e6e56" stroke-width="0.7"/>
+                      <ellipse cx="177" cy="48" rx="4.2" ry="8.5" fill="#cf9c81" stroke="#9e6e56" stroke-width="0.7"/>
+                      <path d="M104 113 C93 118 85 129 83 144 C81 157 77 173 74 188 C70 205 64 222 59 237 C56 244 53 250 51 255 C49 260 51 264 54 264 C56 264 58 261 60 256 C61 262 63 267 65 267 C67 267 68 263 69 258 C70 264 72 269 74 268 C76 267 77 262 77 256 C78 259 80 263 82 261 C84 259 82 252 80 245 C79 240 80 233 83 223 C88 206 94 190 99 172 C104 156 109 144 112 132 Z"
+                            fill="url(#limbL)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M196 113 C207 118 215 129 217 144 C219 157 223 173 226 188 C230 205 236 222 241 237 C244 244 247 250 249 255 C251 260 249 264 246 264 C244 264 242 261 240 256 C239 262 237 267 235 267 C233 267 232 263 231 258 C230 264 228 269 226 268 C224 267 223 262 223 256 C222 259 220 263 218 261 C216 259 218 252 220 245 C221 240 220 233 217 223 C212 206 206 190 201 172 C196 156 191 144 188 132 Z"
+                            fill="url(#limbR)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M107 264 C103 284 102 310 105 338 C107 355 108 369 107 383 C106 402 104 422 106 442 C107 451 106 458 102 465 C98 471 95 476 100 479 C106 482 122 482 127 478 C131 474 128 466 126 458 C125 450 127 440 130 426 C133 411 136 394 137 377 C138 360 140 342 143 324 C145 310 147 298 148 286 L124 262 Z"
+                            fill="url(#limbL)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M193 264 C197 284 198 310 195 338 C193 355 192 369 193 383 C194 402 196 422 194 442 C193 451 194 458 198 465 C202 471 205 476 200 479 C194 482 178 482 173 478 C169 474 172 466 174 458 C175 450 173 440 170 426 C167 411 164 394 163 377 C162 360 160 342 157 324 C155 310 153 298 152 286 L176 262 Z"
+                            fill="url(#limbR)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M137 74 L136 93 C131 101 118 108 104 113 C101 125 103 142 106 156 C108 172 110 189 112 204 C113 218 111 232 108 246 C106 254 106 261 107 266 C118 278 134 287 150 288 C166 287 182 278 193 266 C194 261 194 254 192 246 C189 232 187 218 188 204 C190 189 192 172 194 156 C197 142 199 125 196 113 C182 108 169 101 164 93 L163 74 Z"
+                            fill="url(#skinTorsoFront)" stroke="#a37058" stroke-width="0.95" stroke-linejoin="round"/>
+                      <path d="M150 14 C133 14 123 27 124 46 C125 59 131 70 139 76 C143 79 147 81 150 81 C153 81 157 79 161 76 C169 70 175 59 176 46 C177 27 167 14 150 14 Z"
+                            fill="url(#skinHead3D)" stroke="#a37058" stroke-width="0.95"/>
+                      <g filter="url(#softBlur)">
+                        <path d="M137 76 Q150 91 163 76 L163 94 Q150 100 137 94 Z" fill="url(#neckShadow)"/>
+                        <ellipse cx="106" cy="144" rx="7" ry="13" fill="url(#aoDark)"/>
+                        <ellipse cx="194" cy="144" rx="7" ry="13" fill="url(#aoDark)"/>
+                        <path d="M113 158 Q130 169 146 158" fill="none" stroke="#8a553d" stroke-width="3.2" stroke-opacity="0.34" stroke-linecap="round"/>
+                        <path d="M154 158 Q170 169 187 158" fill="none" stroke="#8a553d" stroke-width="3.2" stroke-opacity="0.34" stroke-linecap="round"/>
+                        <line x1="150" y1="126" x2="150" y2="226" stroke="#8a553d" stroke-width="2.1" stroke-opacity="0.22"/>
+                        <path d="M119 184 Q122 208 119 226" fill="none" stroke="#8a553d" stroke-width="2.6" stroke-opacity="0.18"/>
+                        <path d="M181 184 Q178 208 181 226" fill="none" stroke="#8a553d" stroke-width="2.6" stroke-opacity="0.18"/>
+                        <ellipse cx="150" cy="276" rx="16" ry="9" fill="url(#aoDark)"/>
+                        <path d="M136 286 L133 360" fill="none" stroke="#7c4b36" stroke-width="3" stroke-opacity="0.2"/>
+                        <path d="M164 286 L167 360" fill="none" stroke="#7c4b36" stroke-width="3" stroke-opacity="0.2"/>
+                        <ellipse cx="122" cy="378" rx="9" ry="6" fill="url(#aoDark)"/>
+                        <ellipse cx="178" cy="378" rx="9" ry="6" fill="url(#aoDark)"/>
+                        <ellipse cx="89" cy="186" rx="7" ry="4" fill="url(#aoDark)"/>
+                        <ellipse cx="211" cy="186" rx="7" ry="4" fill="url(#aoDark)"/>
+                        <ellipse cx="145" cy="31" rx="11" ry="7" fill="url(#specGlow)"/>
+                        <ellipse cx="131" cy="142" rx="14" ry="11" fill="url(#specGlow)"/>
+                        <ellipse cx="168" cy="143" rx="13" ry="10" fill="url(#specGlow)"/>
+                        <ellipse cx="147" cy="192" rx="11" ry="16" fill="url(#specGlow)"/>
+                        <ellipse cx="118" cy="322" rx="8" ry="28" fill="url(#specGlow)"/>
+                        <ellipse cx="180" cy="322" rx="8" ry="28" fill="url(#specGlow)"/>
+                        <ellipse cx="117" cy="422" rx="4.5" ry="20" fill="url(#specGlow)"/>
+                        <ellipse cx="181" cy="422" rx="4.5" ry="20" fill="url(#specGlow)"/>
+                        <ellipse cx="97" cy="130" rx="6" ry="12" fill="url(#specGlow)"/>
+                        <ellipse cx="203" cy="130" rx="5" ry="11" fill="url(#specGlow)"/>
+                      </g>
+                      <path d="M112 117 Q131 124 146 119" fill="none" stroke="#a06d55" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+                      <path d="M188 117 Q169 124 154 119" fill="none" stroke="#a06d55" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+                      <path d="M145 103 Q150 112 155 103" fill="none" stroke="#a06d55" stroke-width="0.9" stroke-opacity="0.35"/>
+                      <ellipse cx="150" cy="214" rx="2" ry="3.2" fill="#8b5740" fill-opacity="0.52"/>
+                      <path d="M118 248 Q134 265 147 272" fill="none" stroke="#a06d55" stroke-width="0.9" stroke-opacity="0.32" stroke-linecap="round"/>
+                      <path d="M182 248 Q166 265 153 272" fill="none" stroke="#a06d55" stroke-width="0.9" stroke-opacity="0.32" stroke-linecap="round"/>
+                      <path d="M116 372 Q122 367 128 372" fill="none" stroke="#fff4ed" stroke-width="1.1" stroke-opacity="0.55" stroke-linecap="round"/>
+                      <path d="M172 372 Q178 367 184 372" fill="none" stroke="#fff4ed" stroke-width="1.1" stroke-opacity="0.55" stroke-linecap="round"/>
+                    </g>
+                  </g>
+
+                  <!-- BACK 3D FIGURE -->
+                  <g id="svgBack" style="display:none;" aria-label="Posterior 3D body map">
+                    <ellipse cx="150" cy="481" rx="74" ry="9" fill="url(#floorShadow)"/>
+                    <g filter="url(#bodyDrop)">
+                      <ellipse cx="123" cy="48" rx="4.2" ry="8.5" fill="#d3a187" stroke="#9e6e56" stroke-width="0.7"/>
+                      <ellipse cx="177" cy="48" rx="4.2" ry="8.5" fill="#cf9c81" stroke="#9e6e56" stroke-width="0.7"/>
+                      <path d="M104 113 C93 118 85 129 83 144 C81 157 77 173 74 188 C70 205 64 222 59 237 C56 244 53 250 51 255 C49 260 51 264 54 264 C56 264 58 261 60 256 C61 262 63 267 65 267 C67 267 68 263 69 258 C70 264 72 269 74 268 C76 267 77 262 77 256 C78 259 80 263 82 261 C84 259 82 252 80 245 C79 240 80 233 83 223 C88 206 94 190 99 172 C104 156 109 144 112 132 Z"
+                            fill="url(#limbL)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M196 113 C207 118 215 129 217 144 C219 157 223 173 226 188 C230 205 236 222 241 237 C244 244 247 250 249 255 C251 260 249 264 246 264 C244 264 242 261 240 256 C239 262 237 267 235 267 C233 267 232 263 231 258 C230 264 228 269 226 268 C224 267 223 262 223 256 C222 259 220 263 218 261 C216 259 218 252 220 245 C221 240 220 233 217 223 C212 206 206 190 201 172 C196 156 191 144 188 132 Z"
+                            fill="url(#limbR)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M107 264 C103 284 102 310 105 338 C107 355 108 369 107 383 C106 402 104 422 106 442 C107 451 106 458 102 465 C98 471 95 476 100 479 C106 482 122 482 127 478 C131 474 128 466 126 458 C125 450 127 440 130 426 C133 411 136 394 137 377 C138 360 140 342 143 324 C145 310 147 298 148 286 L124 262 Z"
+                            fill="url(#limbL)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M193 264 C197 284 198 310 195 338 C193 355 192 369 193 383 C194 402 196 422 194 442 C193 451 194 458 198 465 C202 471 205 476 200 479 C194 482 178 482 173 478 C169 474 172 466 174 458 C175 450 173 440 170 426 C167 411 164 394 163 377 C162 360 160 342 157 324 C155 310 153 298 152 286 L176 262 Z"
+                            fill="url(#limbR)" stroke="#a37058" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M137 74 L136 93 C131 101 118 108 104 113 C101 125 103 142 106 156 C108 172 110 189 112 204 C113 218 111 232 108 246 C106 254 106 261 107 266 C118 278 134 287 150 288 C166 287 182 278 193 266 C194 261 194 254 192 246 C189 232 187 218 188 204 C190 189 192 172 194 156 C197 142 199 125 196 113 C182 108 169 101 164 93 L163 74 Z"
+                            fill="url(#skinTorsoFront)" stroke="#a37058" stroke-width="0.95" stroke-linejoin="round"/>
+                      <path d="M150 14 C133 14 123 27 124 46 C125 59 131 70 139 76 C143 79 147 81 150 81 C153 81 157 79 161 76 C169 70 175 59 176 46 C177 27 167 14 150 14 Z"
+                            fill="url(#skinHead3D)" stroke="#a37058" stroke-width="0.95"/>
+                      <g filter="url(#softBlur)">
+                        <path d="M137 74 Q150 86 163 74 L163 89 Q150 94 137 89 Z" fill="url(#neckShadow)"/>
+                        <line x1="150" y1="98" x2="150" y2="250" stroke="#7e4c36" stroke-width="4.2" stroke-opacity="0.28"/>
+                        <path d="M116 126 Q135 144 124 176" fill="none" stroke="#85513a" stroke-width="2.6" stroke-opacity="0.32" stroke-linecap="round"/>
+                        <path d="M184 126 Q165 144 176 176" fill="none" stroke="#85513a" stroke-width="2.6" stroke-opacity="0.32" stroke-linecap="round"/>
+                        <circle cx="137" cy="236" r="3" fill="url(#aoDark)"/>
+                        <circle cx="163" cy="236" r="3" fill="url(#aoDark)"/>
+                        <ellipse cx="106" cy="144" rx="7" ry="13" fill="url(#aoDark)"/>
+                        <ellipse cx="194" cy="144" rx="7" ry="13" fill="url(#aoDark)"/>
+                        <path d="M108 265 Q128 282 148 272" fill="none" stroke="#7c4b36" stroke-width="3.6" stroke-opacity="0.36" stroke-linecap="round"/>
+                        <path d="M192 265 Q172 282 152 272" fill="none" stroke="#7c4b36" stroke-width="3.6" stroke-opacity="0.36" stroke-linecap="round"/>
+                        <line x1="150" y1="246" x2="150" y2="286" stroke="#7c4b36" stroke-width="2.6" stroke-opacity="0.35"/>
+                        <ellipse cx="122" cy="378" rx="9" ry="5" fill="url(#aoDark)"/>
+                        <ellipse cx="178" cy="378" rx="9" ry="5" fill="url(#aoDark)"/>
+                        <ellipse cx="146" cy="30" rx="12" ry="8" fill="url(#specGlow)"/>
+                        <ellipse cx="127" cy="138" rx="13" ry="18" fill="url(#specGlow)"/>
+                        <ellipse cx="171" cy="138" rx="13" ry="18" fill="url(#specGlow)"/>
+                        <ellipse cx="129" cy="256" rx="14" ry="10" fill="url(#specGlow)"/>
+                        <ellipse cx="170" cy="256" rx="14" ry="10" fill="url(#specGlow)"/>
+                        <ellipse cx="118" cy="322" rx="8" ry="26" fill="url(#specGlow)"/>
+                        <ellipse cx="180" cy="322" rx="8" ry="26" fill="url(#specGlow)"/>
+                        <ellipse cx="117" cy="415" rx="6.5" ry="22" fill="url(#specGlow)"/>
+                        <ellipse cx="181" cy="415" rx="6.5" ry="22" fill="url(#specGlow)"/>
+                      </g>
+                      <line x1="150" y1="100" x2="150" y2="246" stroke="#9c6951" stroke-width="0.9" stroke-opacity="0.38" stroke-dasharray="3 2"/>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+              <div id="pinsLayer" class="pins-layer"></div>
+            </div>
+          </div>
+
+          <div class="chips-row" style="margin:9px 0 0;">
+            <button class="chip" onclick="zoomToRegion('Head/Neck', 50, 12, 2.2)">Head/Neck</button>
+            <button class="chip" onclick="zoomToRegion('Chest/Back', 50, 30, 2.1)">Chest/Back</button>
+            <button class="chip" onclick="zoomToRegion('Arms', 24, 38, 2.0)">Arms</button>
+            <button class="chip" onclick="zoomToRegion('Torso', 50, 44, 2.0)">Torso</button>
+            <button class="chip" onclick="zoomToRegion('Legs', 50, 74, 1.8)">Legs</button>
+            <button class="chip" onclick="resetMapZoom()" style="color:var(--primary);border-color:var(--primary-border);background:var(--primary-tint);">Full Body</button>
+          </div>
+
+          <div class="map-legend">
+            <span class="legend-item"><span class="dot" style="background:#16a34a;"></span>Stable</span>
+            <span class="legend-item"><span class="dot" style="background:#d97706;"></span>Monitoring</span>
+            <span class="legend-item"><span class="dot" style="background:#dc2626;"></span>Flagged</span>
+            <span class="legend-item"><span class="dot" style="background:#d97706;box-shadow:0 0 0 2px #fde68a;"></span>Pulse = Overdue</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MY MOLES ==================== -->
+      <section id="tab-list" class="tab-panel">
+        <div class="field" style="margin-bottom:8px;">
+          <input id="searchInput" type="search" class="input" placeholder="Search moles by name, region, or notes..." oninput="renderMoleList()" />
+        </div>
+        <div class="chips-row" id="listFilterChips">
+          <button class="chip active" data-filter="all" onclick="setListFilter('all')">All</button>
+          <button class="chip" data-filter="overdue" onclick="setListFilter('overdue')">Overdue</button>
+          <button class="chip" data-filter="flagged" onclick="setListFilter('flagged')">Flagged</button>
+          <button class="chip" data-filter="monitoring" onclick="setListFilter('monitoring')">Monitoring</button>
+          <button class="chip" data-filter="stable" onclick="setListFilter('stable')">Stable</button>
+        </div>
+        <div id="moleListContainer"></div>
+      </section>
+
+      <!-- ==================== TAB 3: COMPARE + SMART CV ==================== -->
+      <section id="tab-compare" class="tab-panel">
+        <div class="card">
+          <div class="field">
+            <label for="compareMoleSelect">Select Mole to Compare</label>
+            <select id="compareMoleSelect" class="select" onchange="onCompareMoleChange()"></select>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="comparePhotoA">Photo A (Baseline)</label>
+              <select id="comparePhotoA" class="select" onchange="runSmartComparison()"></select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="comparePhotoB">Photo B (Follow-up)</label>
+              <select id="comparePhotoB" class="select" onchange="runSmartComparison()"></select>
+            </div>
+          </div>
+
+          <div class="ai-toggle-bar">
+            <label><input id="smartAlignToggle" type="checkbox" checked onchange="runSmartComparison()" /> Smart Align</label>
+            <label><input id="normLightToggle" type="checkbox" checked onchange="runSmartComparison()" /> Normalize Lighting</label>
+            <span id="compareIntervalBadge" class="badge badge-teal" style="margin-left:auto;">—</span>
+          </div>
+
+          <div id="cvMetricsPanel" class="metrics-grid" style="display:none;">
+            <div class="metric-card">
+              <div id="metricArea" class="metric-val ok">—</div>
+              <div class="metric-lbl">Area Change</div>
+            </div>
+            <div class="metric-card">
+              <div id="metricBorder" class="metric-val ok">—</div>
+              <div class="metric-lbl">Border Shift</div>
+            </div>
+            <div class="metric-card">
+              <div id="metricColor" class="metric-val ok">—</div>
+              <div class="metric-lbl">Color Shift</div>
+            </div>
+          </div>
+
+          <details class="finetune-box">
+            <summary>
+              <span>Fine-Tune Alignment (Photo B)</span>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px;font-size:10px;" onclick="event.preventDefault(); resetFineTune();">Reset</button>
+            </summary>
+            <div class="ft-grid">
+              <div class="ft-item">
+                <label>Scale <span id="ftScaleVal">1.00×</span></label>
+                <input id="ftScale" type="range" min="0.5" max="1.6" step="0.02" value="1" oninput="updateFineTune()" />
+              </div>
+              <div class="ft-item">
+                <label>Rotate <span id="ftRotVal">0°</span></label>
+                <input id="ftRot" type="range" min="-45" max="45" step="1" value="0" oninput="updateFineTune()" />
+              </div>
+              <div class="ft-item">
+                <label>Nudge X <span id="ftXVal">0px</span></label>
+                <input id="ftX" type="range" min="-80" max="80" step="1" value="0" oninput="updateFineTune()" />
+              </div>
+              <div class="ft-item">
+                <label>Nudge Y <span id="ftYVal">0px</span></label>
+                <input id="ftY" type="range" min="-80" max="80" step="1" value="0" oninput="updateFineTune()" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="seg-group" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
+          <button class="seg-btn active" data-cmode="side" onclick="setCompareMode('side')">Side-by-Side</button>
+          <button class="seg-btn" data-cmode="curtain" onclick="setCompareMode('curtain')">Slider</button>
+          <button class="seg-btn" data-cmode="fade" onclick="setCompareMode('fade')">Cross-Fade</button>
+          <button class="seg-btn" data-cmode="heatmap" onclick="setCompareMode('heatmap')">Heatmap</button>
+        </div>
+
+        <div id="diffSensitivityRow" class="card" style="display:none;padding:9px 12px;">
+          <div class="row">
+            <label style="font-size:11px;color:var(--text-secondary);font-weight:700;">Heatmap Sensitivity</label>
+            <span id="diffSensVal" style="font-size:11px;font-weight:800;color:var(--primary);">28</span>
+          </div>
+          <input id="diffSensitivity" type="range" min="10" max="90" value="28" oninput="document.getElementById('diffSensVal').textContent=this.value; renderCompareStage();" style="width:100%;accent-color:var(--primary);" />
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <div id="compareViewport"></div>
+          <p id="cvStatusLine" style="font-size:10px;color:var(--text-muted);text-align:center;margin:8px 0 0;"></p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: GUIDE & BACKUP ==================== -->
+      <section id="tab-guide" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:14px;font-weight:800;margin:0 0 8px;">ABCDE Skin Self-Check Guide</h2>
+          <div class="abcde-grid">
+            <div class="abcde-item"><div class="abcde-letter">A</div><div><strong>Asymmetry</strong><br/><span style="color:var(--text-muted);">One half of the mole does not match the other half.</span></div></div>
+            <div class="abcde-item"><div class="abcde-letter">B</div><div><strong>Border</strong><br/><span style="color:var(--text-muted);">Edges are irregular, ragged, notched, or blurred.</span></div></div>
+            <div class="abcde-item"><div class="abcde-letter">C</div><div><strong>Color</strong><br/><span style="color:var(--text-muted);">Uneven shades of brown, black, pink, red, white, or blue.</span></div></div>
+            <div class="abcde-item"><div class="abcde-letter">D</div><div><strong>Diameter</strong><br/><span style="color:var(--text-muted);">Larger than 6 mm (about a pencil eraser), though some are smaller.</span></div></div>
+            <div class="abcde-item"><div class="abcde-letter">E</div><div><strong>Evolving</strong><br/><span style="color:var(--text-muted);">Any change in size, shape, color, elevation, itching, or bleeding.</span></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:14px;font-weight:800;margin:0 0 6px;">Backup &amp; Data Management</h2>
+          <p style="font-size:11.5px;color:var(--text-muted);margin:0 0 10px;">All photos are stored privately on this device. <strong>Tip:</strong> iOS Safari can occasionally clear web storage if an app goes unused for a long time, so export a periodic JSON backup to your iCloud Drive or Files app.</p>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button class="btn btn-primary" onclick="exportBackup()">Export Backup</button>
+            <label class="btn btn-secondary" style="margin:0;">
+              Import Restore
+              <input type="file" accept=".json,application/json" onchange="importBackup(event)" style="display:none;" />
+            </label>
+          </div>
+          <button class="btn btn-secondary btn-full" style="margin-bottom:8px;" onclick="openPrintReport()">Printable Dermatologist Report</button>
+          <button class="btn btn-danger btn-full" onclick="confirmClearAll()">Clear All Data / Start Fresh</button>
+          <p id="storageNote" style="font-size:10px;color:var(--text-muted);text-align:center;margin:8px 0 0;"></p>
+        </div>
+
+        <div class="card disclaimer-card">
+          <strong style="font-size:12px;color:var(--amber);">Medical Disclaimer</strong>
+          <p style="font-size:11px;color:var(--text-secondary);margin:4px 0 0;">MoleTracker is a personal photo-tracking aid, <strong>not</strong> a medical device or diagnostic tool. Automated alignment, camera coaching, and change metrics are visual helpers only. Always consult a qualified doctor or dermatologist promptly about any new, changing, or concerning skin lesion.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quick-Preview Bottom Sheet -->
+    <div id="quickPreview">
+      <img id="qpThumb" class="mole-thumb" alt="Mole preview" />
+      <div style="flex:1;min-width:0;">
+        <div class="row" style="justify-content:flex-start;gap:6px;">
+          <strong id="qpName" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mole</strong>
+          <span id="qpBadge" class="badge badge-stable">Stable</span>
+        </div>
+        <p id="qpMeta" style="font-size:11px;color:var(--text-muted);margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></p>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="closeQuickPreview(); openDetailModal(qpMoleId)">View Timeline</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeQuickPreview(); openAddPhotoModal(qpMoleId)">Add Photo</button>
+          <button id="qpCompareBtn" class="btn btn-secondary btn-sm" onclick="closeQuickPreview(); jumpToCompare(qpMoleId)">Compare</button>
+        </div>
+      </div>
+      <button class="icon-close" onclick="closeQuickPreview()" aria-label="Close">×</button>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="map" onclick="switchTab('map')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M9 10h6l2 5-2 1-1-3v8h-1.8l-.2-5h-0.4l-.2 5H9v-8l-1 3-2-1 2-5z"/></svg>
+        Body Map
+      </button>
+      <button class="nav-btn" data-tab="list" onclick="switchTab('list')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        My Moles
+      </button>
+      <button class="nav-btn" data-tab="compare" onclick="switchTab('compare')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/><path d="M12 2v20"/></svg>
+        Compare
+      </button>
+      <button class="nav-btn" data-tab="guide" onclick="switchTab('guide')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Guide
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: ADD NEW MOLE ==================== -->
+  <div id="addMoleModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Add Mole Pin</h3>
+          <p id="addCoordText" style="font-size:11px;color:var(--text-muted);margin:0;"></p>
+        </div>
+        <button class="icon-close" onclick="closeModal('addMoleModal')">×</button>
+      </div>
+      <form class="modal-body" onsubmit="saveNewMole(event)">
+        <div class="field">
+          <div class="photo-drop" onclick="openSmartCamera('new')">
+            <img id="newPhotoPreview" class="preview" style="display:none;" alt="Preview" />
+            <div id="newPhotoPrompt" class="prompt"><strong>Tap for AI Smart Camera</strong><br/>Live focus, distance &amp; light coach</div>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label class="btn btn-secondary btn-sm" style="margin:0;">
+              Photo Library
+              <input id="newPhotoInput" type="file" accept="image/*" onchange="previewUpload(event,'newPhotoPreview','newPhotoPrompt','newQualityBadge')" style="display:none;" />
+            </label>
+            <span id="newQualityBadge" class="quality-badge" style="display:none;"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Name *</label>
+          <input id="newName" required class="input" placeholder="e.g., Left Shoulder Mole" />
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Body Region</label><input id="newRegion" class="input" /></div>
+          <div class="field"><label>Size (mm)</label><input id="newSize" type="number" step="0.1" class="input" placeholder="e.g., 4.0" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Status</label>
+            <select id="newStatus" class="select">
+              <option value="stable">Stable</option>
+              <option value="monitoring">Monitoring</option>
+              <option value="flagged">Needs Check</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Check Interval</label>
+            <select id="newInterval" class="select">
+              <option value="30">Every 30 days</option>
+              <option value="60">Every 60 days</option>
+              <option value="90" selected>Every 90 days</option>
+              <option value="180">Every 180 days</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="newNotes" class="textarea" rows="2" placeholder="Color, raised/flat, surrounding skin..."></textarea>
+        </div>
+        <button id="saveMoleBtn" type="submit" class="btn btn-primary btn-full">Save Mole</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MOLE DETAIL ==================== -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="detailTitle" class="modal-title">Mole</h3>
+          <p id="detailMeta" style="font-size:11px;color:var(--text-muted);margin:0;"></p>
+        </div>
+        <button class="icon-close" onclick="closeModal('detailModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-primary" onclick="openAddPhotoModal(activeMoleId)">+ Follow-up Photo</button>
+          <button id="detailCompareBtn" class="btn btn-secondary" onclick="closeModal('detailModal'); jumpToCompare(activeMoleId)">Compare Latest</button>
+        </div>
+        <div id="detailBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+        <div class="row" style="background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:10px;">
+          <span style="font-size:11px;font-weight:700;">Status</span>
+          <select id="detailStatusSelect" class="select" style="width:auto;padding:5px 8px;font-size:11px;" onchange="updateMoleStatus(activeMoleId, this.value)">
+            <option value="stable">Stable</option>
+            <option value="monitoring">Monitoring</option>
+            <option value="flagged">Needs Check</option>
+          </select>
+        </div>
+        <div id="detailNotes" style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;"></div>
+        <h4 style="font-size:12px;font-weight:800;margin:0 0 8px;">Photo Timeline</h4>
+        <div id="detailTimeline"></div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn btn-secondary" onclick="openPrintReport(activeMoleId)">Print Report</button>
+          <button class="btn btn-danger" onclick="deleteActiveMole()">Delete Mole</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD FOLLOW-UP PHOTO ==================== -->
+  <div id="addPhotoModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Follow-up Photo</h3>
+        <button class="icon-close" onclick="closeModal('addPhotoModal')">×</button>
+      </div>
+      <form class="modal-body" onsubmit="saveFollowUpPhoto(event)">
+        <div class="field">
+          <div class="photo-drop" onclick="openSmartCamera('follow')">
+            <img id="followPreview" class="preview" style="display:none;" alt="Follow-up preview" />
+            <img id="followGhost" class="ghost" style="display:none;opacity:0.35;" alt="Alignment ghost" />
+            <div id="followPrompt" class="prompt"><strong>Tap for AI Smart Camera *</strong><br/>Align mole with ghost guide &amp; live coach</div>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label class="btn btn-secondary btn-sm" style="margin:0;">
+              Photo Library
+              <input id="followInput" type="file" accept="image/*" onchange="previewUpload(event,'followPreview','followPrompt','followQualityBadge')" style="display:none;" />
+            </label>
+            <span id="followQualityBadge" class="quality-badge" style="display:none;"></span>
+          </div>
+          <div id="ghostControls" style="display:none;margin-top:6px;background:var(--primary-tint);border:1px solid var(--primary-border);border-radius:10px;padding:6px 10px;">
+            <div class="row">
+              <label style="margin:0;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--primary-dark);">
+                <input id="ghostCheck" type="checkbox" checked onchange="document.getElementById('followGhost').style.display=this.checked?'block':'none';" style="accent-color:var(--primary);" />
+                Ghost Overlay
+              </label>
+              <input type="range" min="10" max="75" value="35" oninput="document.getElementById('followGhost').style.opacity=this.value/100;" style="width:110px;accent-color:var(--primary);" />
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Date</label><input id="followDate" type="date" required class="input" /></div>
+          <div class="field"><label>Size (mm)</label><input id="followSize" type="number" step="0.1" class="input" placeholder="e.g., 4.2" /></div>
+        </div>
+        <div class="field">
+          <label>ABCDE Self-Check Flags</label>
+          <div class="abcde-grid">
+            <label class="abcde-item"><input id="fA" type="checkbox" /> <span><strong>A</strong> — Asymmetry</span></label>
+            <label class="abcde-item"><input id="fB" type="checkbox" /> <span><strong>B</strong> — Border irregularity</span></label>
+            <label class="abcde-item"><input id="fC" type="checkbox" /> <span><strong>C</strong> — Color variation</span></label>
+            <label class="abcde-item"><input id="fD" type="checkbox" /> <span><strong>D</strong> — Diameter &gt; 6 mm</span></label>
+            <label class="abcde-item"><input id="fE" type="checkbox" /> <span><strong>E</strong> — Evolving / changed</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="followNotes" class="textarea" rows="2" placeholder="Any itching, bleeding, or visual change..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Save Follow-up Photo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE AI SMART CAMERA COACH MODAL ==================== -->
+  <div id="smartCameraModal" role="dialog" aria-label="AI Smart Camera Coach">
+    <div class="cam-top-bar">
+      <button type="button" class="cam-icon-btn" onclick="closeSmartCamera()">Close</button>
+      <span style="font-size:12px;font-weight:800;letter-spacing:-0.01em;">AI Camera Coach</span>
+      <button type="button" id="camGhostBtn" class="cam-icon-btn" style="display:none;" onclick="toggleCamGhost()">Ghost: On</button>
+    </div>
+
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <img id="camGhostOverlay" alt="Previous photo ghost overlay" />
+      <div class="cam-reticle-wrap">
+        <svg id="camReticleSvg" class="cam-reticle-svg" viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(2,6,23,0.34)" stroke-width="26"/>
+          <circle id="camReticleRing" cx="110" cy="110" r="88" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="10 7"/>
+          <line x1="110" y1="12" x2="110" y2="28" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+          <line x1="110" y1="192" x2="110" y2="208" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+          <line x1="12" y1="110" x2="28" y2="110" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+          <line x1="192" y1="110" x2="208" y2="110" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+          <circle cx="110" cy="110" r="3" fill="#ffffff" fill-opacity="0.75"/>
+        </svg>
+      </div>
+      <div id="camFallbackBox" class="cam-fallback-box">
+        <strong style="font-size:15px;margin-bottom:6px;">Live Camera Unavailable</strong>
+        <p style="font-size:12px;color:#cbd5e1;margin:0 0 14px;">Camera access was blocked or isn't available in this preview window. Use your device camera or Photo Library instead.</p>
+        <button type="button" class="btn btn-primary" onclick="triggerLibraryFallback()">Open Camera / Photo Library</button>
+      </div>
+    </div>
+
+    <div class="cam-bottom-hud">
+      <div id="camCoachPill" class="cam-coach-pill">Initializing camera coach...</div>
+      <div class="cam-chips">
+        <span id="chipFocus" class="cam-chip">Focus: —</span>
+        <span id="chipDist" class="cam-chip">Distance: —</span>
+        <span id="chipLight" class="cam-chip">Light: —</span>
+      </div>
+      <div class="cam-controls">
+        <button type="button" class="cam-icon-btn" onclick="triggerLibraryFallback()" style="justify-self:start;">Library</button>
+        <button type="button" id="camShutterBtn" class="cam-shutter" onclick="snapSmartPhoto()" aria-label="Capture photo">
+          <div class="cam-shutter-inner"></div>
+        </button>
+        <button type="button" class="cam-icon-btn" onclick="snapSmartPhoto()" style="justify-self:end;">Snap Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Report Overlay -->
+  <div id="printOverlay">
+    <div class="no-print row" style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
+      <strong style="font-size:14px;">Dermatologist Report Preview</strong>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('printOverlay').classList.remove('open')">Close</button>
+      </div>
+    </div>
+    <div id="printContent"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ============================================================
+       0. DARK / LIGHT MODE THEME (localStorage + meta theme-color)
+       ============================================================ */
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const sun = document.getElementById('themeIconSun');
+      const moon = document.getElementById('themeIconMoon');
+      if (sun && moon) {
+        sun.style.display = isDark ? 'block' : 'none';
+        moon.style.display = isDark ? 'none' : 'block';
+      }
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#0f766e');
+      try { localStorage.setItem('moletracker_theme', mode); } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+      showToast(next === 'dark' ? 'Dark mode on' : 'Light mode on');
+    }
+
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem('moletracker_theme'); } catch (e) {}
+      if (!saved) {
+        saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      applyTheme(saved);
+    }
+
+    /* ============================================================
+       1. CUSTOM TEAL iOS APP ICON & INLINE MANIFEST GENERATOR
+       ============================================================ */
+    function initCustomAppIcons() {
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0d9488"/>
+              <stop offset="50%" stop-color="#0f766e"/>
+              <stop offset="100%" stop-color="#115e59"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+          <circle cx="256" cy="256" r="154" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="10"/>
+          <path d="M168 122H128a36 36 0 0 0-36 36v40M344 122h40a36 36 0 0 1 36 36v40M168 390H128a36 36 0 0 1-36-36v-40M344 390h40a36 36 0 0 0 36-36v-40"
+                fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="256" cy="256" r="96" fill="none" stroke="#ccfbf1" stroke-width="14" stroke-dasharray="28 18"/>
+          <circle cx="256" cy="256" r="46" fill="#ffffff"/>
+          <circle cx="256" cy="256" r="24" fill="#115e59"/>
+          <circle cx="342" cy="170" r="14" fill="#99f6e4"/>
+        </svg>`;
+      const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const makePng = (size) => {
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          c.getContext('2d').drawImage(img, 0, 0, size, size);
+          return c.toDataURL('image/png');
+        };
+        const icon180 = makePng(180);
+        const icon192 = makePng(192);
+        const icon512 = makePng(512);
+        URL.revokeObjectURL(url);
+
+        const injectLink = (rel, href, attrs = {}) => {
+          const l = document.createElement('link');
+          l.rel = rel; l.href = href;
+          Object.entries(attrs).forEach(([k, v]) => l.setAttribute(k, v));
+          document.head.appendChild(l);
+        };
+        injectLink('apple-touch-icon', icon180, { sizes: '180x180' });
+        injectLink('icon', icon192, { type: 'image/png', sizes: '192x192' });
+
+        const manifest = {
+          name: 'MoleTracker',
+          short_name: 'MoleTracker',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#0f766e',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        injectLink('manifest', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)));
+      };
+      img.src = url;
+    }
+
+    /* ============================================================
+       2. STATE & INDEXEDDB (with graceful in-memory fallback)
+       ============================================================ */
+    const DB_NAME = 'MoleTrackerDB';
+    const STORE_NAME = 'moles';
+    const CV_SIZE = 512;
+
+    let db = null;
+    let useMemoryFallback = false;
+    let moles = [];
+
+    let currentView = 'front';
+    let mapMode = 'add';
+    let mapFilter = 'all';
+    let listFilter = 'all';
+    let mapScale = 1, mapPanX = 0, mapPanY = 0;
+
+    let pendingPin = { view: 'front', x: 50, y: 36 };
+    let activeMoleId = null;
+    let qpMoleId = null;
+
+    let compareMode = 'side';
+    let curtainPct = 50;
+    let fadeAlpha = 0.5;
+    let fineTune = { scale: 1, rot: 0, x: 0, y: 0 };
+    let cvState = {};
+
+    let camTarget = 'new';
+    let camStream = null;
+    let camLoopId = null;
+    let camGhostEnabled = true;
+    let lastCamScore = 0;
+    let capturedNewDataUrl = null;
+    let capturedFollowDataUrl = null;
+    const camCanvas = document.createElement('canvas');
+    const camCtx = camCanvas.getContext('2d', { willReadFrequently: true });
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { useMemoryFallback = true; return resolve(null); }
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          };
+          req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+          req.onerror = () => { useMemoryFallback = true; resolve(null); };
+        } catch (err) { useMemoryFallback = true; resolve(null); }
+      });
+    }
+
+    function dbGetAll() {
+      return new Promise((resolve) => {
+        if (useMemoryFallback || !db) return resolve([...moles]);
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([...moles]);
+        } catch (e) { resolve([...moles]); }
+      });
+    }
+
+    function dbPut(item) {
+      return new Promise((resolve) => {
+        const idx = moles.findIndex(m => m.id === item.id);
+        if (idx >= 0) moles[idx] = item; else moles.unshift(item);
+        if (useMemoryFallback || !db) return resolve();
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    function dbDelete(id) {
+      return new Promise((resolve) => {
+        moles = moles.filter(m => m.id !== id);
+        if (useMemoryFallback || !db) return resolve();
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    function dbClear() {
+      return new Promise((resolve) => {
+        moles = [];
+        if (useMemoryFallback || !db) return resolve();
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    /* ============================================================
+       3. PROCEDURAL DEMO MOLE PHOTOS
+       ============================================================ */
+    function makeMoleSampleImage(opts) {
+      const c = document.createElement('canvas');
+      const w = opts.w || 480, h = opts.h || 480;
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const cx = (opts.cxPct || 0.5) * w;
+      const cy = (opts.cyPct || 0.5) * h;
+
+      const bg = ctx.createRadialGradient(cx, cy - 18, 28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      bg.addColorStop(0, opts.skinLight || '#f2d3bd');
+      bg.addColorStop(1, opts.skinDark || '#dfb497');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(130, 82, 54, 0.08)';
+      for (let i = 0; i < 120; i++) {
+        const px = (Math.sin(i * 19.7) * 0.5 + 0.5) * w;
+        const py = (Math.cos(i * 13.3) * 0.5 + 0.5) * h;
+        ctx.beginPath(); ctx.arc(px, py, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const halo = ctx.createRadialGradient(cx, cy, opts.rx * 0.4, cx, cy, opts.rx * 1.35);
+      halo.addColorStop(0, opts.color || '#4a2b18');
+      halo.addColorStop(0.65, opts.edge || 'rgba(107, 65, 39, 0.65)');
+      halo.addColorStop(1, 'rgba(107, 65, 39, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, opts.rx * 1.25, opts.ry * 1.25, opts.rot || 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(opts.rot || 0);
+      ctx.fillStyle = opts.color || '#3e2313';
+      ctx.beginPath();
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const wob = opts.irregular ? (1 + 0.16 * Math.sin(a * 3 + 0.5) + 0.1 * Math.cos(a * 5)) : 1;
+        const x = Math.cos(a) * opts.rx * wob;
+        const y = Math.sin(a) * opts.ry * wob;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return c.toDataURL('image/jpeg', 0.82);
+    }
+
+    function isoDaysAgo(n) {
+      return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+    }
+
+    async function seedDemoData() {
+      const demo = [
+        {
+          id: 'demo_1',
+          name: 'Right Forearm Freckle',
+          region: 'Right Forearm',
+          view: 'front', x: 26, y: 40,
+          status: 'stable', intervalDays: 90,
+          notes: 'Round, uniform light brown spot. Demo entry.',
+          createdAt: Date.now() - 100 * 86400000,
+          photos: [
+            {
+              id: 'p_1a', date: isoDaysAgo(78), sizeMm: 3.1, notes: 'Baseline photo.',
+              abcde: { A:false, B:false, C:false, D:false, E:false },
+              dataUrl: makeMoleSampleImage({ w: 480, h: 480, cxPct: 0.46, cyPct: 0.47, rx: 38, ry: 36, color: '#6b4226', skinLight: '#f4d6c0', skinDark: '#e0b79a' })
+            },
+            {
+              id: 'p_1b', date: isoDaysAgo(16), sizeMm: 3.2, notes: 'No noticeable change (slightly warmer light).',
+              abcde: { A:false, B:false, C:false, D:false, E:false },
+              dataUrl: makeMoleSampleImage({ w: 620, h: 520, cxPct: 0.54, cyPct: 0.53, rx: 49, ry: 46, color: '#673e24', skinLight: '#e8c4a6', skinDark: '#cf9e7c' })
+            }
+          ]
+        },
+        {
+          id: 'demo_2',
+          name: 'Upper Chest Mole',
+          region: 'Chest',
+          view: 'front', x: 44, y: 26,
+          status: 'monitoring', intervalDays: 30,
+          notes: 'Slightly darker border; re-check next month. Demo entry.',
+          createdAt: Date.now() - 90 * 86400000,
+          photos: [
+            {
+              id: 'p_2a', date: isoDaysAgo(64), sizeMm: 4.5, notes: 'Initial baseline.',
+              abcde: { A:false, B:false, C:true, D:false, E:false },
+              dataUrl: makeMoleSampleImage({ w: 480, h: 480, cxPct: 0.5, cyPct: 0.5, rx: 46, ry: 42, color: '#4c2c1a', rot: 0.3 })
+            },
+            {
+              id: 'p_2b', date: isoDaysAgo(38), sizeMm: 4.9, notes: 'Slightly wider look.',
+              abcde: { A:false, B:true, C:true, D:false, E:true },
+              dataUrl: makeMoleSampleImage({ w: 540, h: 540, cxPct: 0.44, cyPct: 0.54, rx: 60, ry: 52, color: '#381e11', irregular: true, rot: 0.45, skinLight: '#ebd0bc', skinDark: '#d2a486' })
+            }
+          ]
+        },
+        {
+          id: 'demo_3',
+          name: 'Left Upper Shoulder',
+          region: 'Upper Back',
+          view: 'back', x: 40, y: 27,
+          status: 'flagged', intervalDays: 30,
+          notes: 'Flagged for dermatologist review. Irregular edge. Demo entry.',
+          createdAt: Date.now() - 120 * 86400000,
+          photos: [
+            {
+              id: 'p_3a', date: isoDaysAgo(95), sizeMm: 5.4, notes: 'First photo.',
+              abcde: { A:true, B:true, C:false, D:false, E:false },
+              dataUrl: makeMoleSampleImage({ w: 480, h: 480, cxPct: 0.52, cyPct: 0.46, rx: 50, ry: 40, color: '#3a2015', irregular: true, rot: -0.2 })
+            },
+            {
+              id: 'p_3b', date: isoDaysAgo(34), sizeMm: 6.2, notes: 'Darker center & larger size.',
+              abcde: { A:true, B:true, C:true, D:true, E:true },
+              dataUrl: makeMoleSampleImage({ w: 560, h: 480, cxPct: 0.47, cyPct: 0.52, rx: 70, ry: 56, color: '#24120c', irregular: true, rot: -0.1, skinLight: '#f3d8c4', skinDark: '#dab093' })
+            }
+          ]
+        }
+      ];
+      for (const m of demo) await dbPut(m);
+    }
+
+    /* ============================================================
+       4. HELPERS & UTILITIES
+       ============================================================ */
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+    function getLatestPhoto(m) {
+      if (!m.photos || !m.photos.length) return null;
+      return [...m.photos].sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+    }
+    function daysSince(dateStr) {
+      return Math.max(0, Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000));
+    }
+    function isOverdue(m) {
+      const latest = getLatestPhoto(m);
+      const ref = latest ? latest.date : new Date(m.createdAt || Date.now()).toISOString().slice(0, 10);
+      return daysSince(ref) >= (m.intervalDays || 90);
+    }
+    function countFlags(p) {
+      if (!p || !p.abcde) return 0;
+      return ['A','B','C','D','E'].filter(k => p.abcde[k]).length;
+    }
+    function formatDate(d) {
+      const dt = new Date(d + 'T00:00:00');
+      if (isNaN(dt)) return d;
+      return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    function badgeClass(status) {
+      if (status === 'flagged') return 'badge-flagged';
+      if (status === 'monitoring') return 'badge-monitoring';
+      return 'badge-stable';
+    }
+    function badgeLabel(status) {
+      if (status === 'flagged') return 'Needs Check';
+      if (status === 'monitoring') return 'Monitoring';
+      return 'Stable';
+    }
+    function guessRegion(view, x, y) {
+      if (y < 14) return 'Head / Neck';
+      if (y < 21) return 'Neck / Collar';
+      if (y < 36) {
+        if (x < 33) return view === 'front' ? 'Right Upper Arm' : 'Left Upper Arm';
+        if (x > 67) return view === 'front' ? 'Left Upper Arm' : 'Right Upper Arm';
+        return view === 'front' ? 'Chest' : 'Upper Back';
+      }
+      if (y < 52) {
+        if (x < 30) return view === 'front' ? 'Right Forearm' : 'Left Forearm';
+        if (x > 70) return view === 'front' ? 'Left Forearm' : 'Right Forearm';
+        return view === 'front' ? 'Abdomen' : 'Lower Back';
+      }
+      return x < 50 ? (view === 'front' ? 'Right Leg' : 'Left Leg') : (view === 'front' ? 'Left Leg' : 'Right Leg');
+    }
+
+    function compressImage(file, maxDim = 1200, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function previewUpload(ev, imgId, promptId, badgeId) {
+      const file = ev.target.files?.[0];
+      const img = document.getElementById(imgId);
+      const prompt = document.getElementById(promptId);
+      if (!file) { img.style.display = 'none'; prompt.style.display = 'block'; return; }
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'block';
+      prompt.style.display = 'none';
+      if (imgId === 'newPhotoPreview') capturedNewDataUrl = null;
+      if (imgId === 'followPreview') capturedFollowDataUrl = null;
+      if (badgeId) {
+        const b = document.getElementById(badgeId);
+        b.style.display = 'inline-flex';
+        b.className = 'quality-badge badge-gray';
+        b.textContent = 'Library Photo';
+      }
+    }
+
+    /* ============================================================
+       5. NAVIGATION & REFRESH
+       ============================================================ */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      closeQuickPreview();
+      if (tab === 'compare') { populateCompareSelect(); runSmartComparison(); }
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    async function refreshAll() {
+      moles = await dbGetAll();
+      moles.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      updateStats();
+      renderPins();
+      renderMoleList();
+      populateCompareSelect();
+      document.getElementById('storageNote').textContent = useMemoryFallback
+        ? 'Running in preview memory mode (IndexedDB restricted).'
+        : `Stored privately on device • ${moles.length} mole(s) saved.`;
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = moles.length;
+      document.getElementById('statDue').textContent = moles.filter(isOverdue).length;
+      let latest = null;
+      moles.forEach(m => {
+        const p = getLatestPhoto(m);
+        if (p && (!latest || new Date(p.date) > new Date(latest))) latest = p.date;
+      });
+      document.getElementById('statLast').textContent = latest ? formatDate(latest) : '—';
+    }
+
+    /* ============================================================
+       6. INTERACTIVE 3D BODY MAP
+       ============================================================ */
+    function setBodyView(view) {
+      currentView = view;
+      document.getElementById('btnViewFront').classList.toggle('active', view === 'front');
+      document.getElementById('btnViewBack').classList.toggle('active', view === 'back');
+      document.getElementById('svgFront').style.display = view === 'front' ? 'inline' : 'none';
+      document.getElementById('svgBack').style.display = view === 'back' ? 'inline' : 'none';
+      document.getElementById('mapSideText').textContent = view === 'front' ? 'ANTERIOR (FRONT)' : 'POSTERIOR (BACK)';
+      closeQuickPreview();
+      renderPins();
+    }
+
+    function setMapMode(mode) {
+      mapMode = mode;
+      document.getElementById('modeAddBtn').classList.toggle('active', mode === 'add');
+      document.getElementById('modeMoveBtn').classList.toggle('active', mode === 'move');
+      document.getElementById('mapModeHint').textContent = mode === 'add' ? 'Tap body to drop a pin' : 'Drag pins to reposition';
+      closeQuickPreview();
+      renderPins();
+    }
+
+    function setMapFilter(status) {
+      mapFilter = status;
+      document.querySelectorAll('#mapStatusChips .chip').forEach(c => c.classList.toggle('active', c.dataset.status === status));
+      renderPins();
+    }
+
+    function applyTransform(animate = true) {
+      const stage = document.getElementById('mapStage');
+      stage.classList.toggle('interacting', !animate);
+      const maxX = Math.max(0, (mapScale - 1) * 140);
+      const maxY = Math.max(0, (mapScale - 1) * 200);
+      mapPanX = Math.max(-maxX, Math.min(maxX, mapPanX));
+      mapPanY = Math.max(-maxY, Math.min(maxY, mapPanY));
+      stage.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapScale})`;
+    }
+
+    function zoomMap(delta) {
+      mapScale = Math.max(1, Math.min(3.5, Number((mapScale + delta).toFixed(2))));
+      if (mapScale === 1) { mapPanX = 0; mapPanY = 0; }
+      applyTransform(true);
+    }
+    function resetMapZoom() { mapScale = 1; mapPanX = 0; mapPanY = 0; applyTransform(true); }
+    function zoomToRegion(label, xPct, yPct, scale) {
+      const vp = document.getElementById('mapViewport');
+      mapScale = scale;
+      mapPanX = ((50 - xPct) / 100) * (vp.clientWidth || 300) * scale * 0.65;
+      mapPanY = ((50 - yPct) / 100) * (vp.clientHeight || 500) * scale * 0.65;
+      applyTransform(true);
+      showToast('Zoomed to ' + label);
+    }
+
+    function renderPins() {
+      document.getElementById('frontCount').textContent = moles.filter(m => m.view === 'front').length;
+      document.getElementById('backCount').textContent = moles.filter(m => m.view === 'back').length;
+      const layer = document.getElementById('pinsLayer');
+      layer.innerHTML = '';
+
+      const visible = moles.filter(m => {
+        if (m.view !== currentView) return false;
+        if (mapFilter === 'overdue') return isOverdue(m);
+        if (mapFilter === 'monitoring') return m.status === 'monitoring';
+        if (mapFilter === 'flagged') return m.status === 'flagged';
+        return true;
+      });
+
+      visible.forEach((m, i) => {
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = `mole-pin ${m.status} ${isOverdue(m) && mapMode !== 'move' ? 'overdue' : ''}`;
+        pin.style.left = m.x + '%';
+        pin.style.top = m.y + '%';
+        pin.textContent = i + 1;
+        pin.title = m.name;
+
+        if (mapMode === 'move') {
+          let dragging = false;
+          pin.addEventListener('pointerdown', (e) => { e.stopPropagation(); dragging = true; pin.setPointerCapture(e.pointerId); });
+          pin.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            e.stopPropagation();
+            const r = document.getElementById('bodySvgHost').getBoundingClientRect();
+            m.x = Number(Math.max(4, Math.min(96, ((e.clientX - r.left) / r.width) * 100)).toFixed(1));
+            m.y = Number(Math.max(3, Math.min(97, ((e.clientY - r.top) / r.height) * 100)).toFixed(1));
+            pin.style.left = m.x + '%';
+            pin.style.top = m.y + '%';
+          });
+          pin.addEventListener('pointerup', async (e) => {
+            if (!dragging) return;
+            dragging = false; e.stopPropagation();
+            m.region = guessRegion(m.view, m.x, m.y);
+            await dbPut(m);
+            showToast('Moved to ' + m.region);
+          });
+        } else {
+          pin.addEventListener('click', (e) => { e.stopPropagation(); openQuickPreview(m.id); });
+        }
+        layer.appendChild(pin);
+      });
+    }
+
+    function openQuickPreview(id) {
+      const m = moles.find(x => x.id === id);
+      if (!m) return;
+      qpMoleId = id;
+      const latest = getLatestPhoto(m);
+      const flags = countFlags(latest);
+      document.getElementById('qpThumb').src = latest ? latest.dataUrl : '';
+      document.getElementById('qpName').textContent = m.name;
+      const b = document.getElementById('qpBadge');
+      b.className = 'badge ' + badgeClass(m.status);
+      b.textContent = badgeLabel(m.status);
+      document.getElementById('qpMeta').textContent = `${m.region || 'Body'} • ${latest ? daysSince(latest.date) + 'd ago' : 'No photo'} • ${flags} ABCDE flag(s)`;
+      document.getElementById('qpCompareBtn').disabled = (m.photos || []).length < 2;
+      document.getElementById('quickPreview').classList.add('open');
+    }
+    function closeQuickPreview() { document.getElementById('quickPreview').classList.remove('open'); }
+
+    function initMapGestures() {
+      const vp = document.getElementById('mapViewport');
+      const host = document.getElementById('bodySvgHost');
+      let lastTap = 0, moved = false, panStart = null, pinchStart = null;
+
+      host.addEventListener('click', (e) => {
+        if (moved || mapMode === 'move' || e.target.closest('.mole-pin')) return;
+        const now = Date.now();
+        if (now - lastTap < 270) {
+          lastTap = 0;
+          if (mapScale > 1.2) resetMapZoom(); else zoomMap(1.1);
+          return;
+        }
+        lastTap = now;
+        const r = host.getBoundingClientRect();
+        const x = Number(Math.max(4, Math.min(96, ((e.clientX - r.left) / r.width) * 100)).toFixed(1));
+        const y = Number(Math.max(3, Math.min(97, ((e.clientY - r.top) / r.height) * 100)).toFixed(1));
+        openAddMoleModal(currentView, x, y);
+      });
+
+      vp.addEventListener('touchstart', (e) => {
+        if (mapMode === 'move' || e.target.closest('.mole-pin')) return;
+        moved = false;
+        if (e.touches.length === 2) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStart = { d, s: mapScale };
+          panStart = null;
+        } else if (e.touches.length === 1 && mapScale > 1) {
+          panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, px: mapPanX, py: mapPanY };
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchmove', (e) => {
+        if (mapMode === 'move') return;
+        if (e.touches.length === 2 && pinchStart) {
+          e.preventDefault(); moved = true;
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          mapScale = Math.max(1, Math.min(3.5, pinchStart.s * (d / pinchStart.d)));
+          applyTransform(false);
+        } else if (e.touches.length === 1 && panStart) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - panStart.x, dy = e.touches[0].clientY - panStart.y;
+          if (Math.hypot(dx, dy) > 6) moved = true;
+          mapPanX = panStart.px + dx; mapPanY = panStart.py + dy;
+          applyTransform(false);
+        }
+      }, { passive: false });
+
+      vp.addEventListener('touchend', () => { pinchStart = null; panStart = null; if (mapScale <= 1.03) resetMapZoom(); });
+    }
+
+    function openAddMoleModal(view, x, y) {
+      pendingPin = { view, x, y };
+      capturedNewDataUrl = null;
+      const reg = guessRegion(view, x, y);
+      document.getElementById('addCoordText').textContent = `${view === 'front' ? 'Front' : 'Back'} View • ${reg}`;
+      document.getElementById('newName').value = '';
+      document.getElementById('newRegion').value = reg;
+      document.getElementById('newSize').value = '';
+      document.getElementById('newStatus').value = 'stable';
+      document.getElementById('newNotes').value = '';
+      document.getElementById('newPhotoInput').value = '';
+      document.getElementById('newPhotoPreview').style.display = 'none';
+      document.getElementById('newPhotoPrompt').style.display = 'block';
+      document.getElementById('newQualityBadge').style.display = 'none';
+      openModal('addMoleModal');
+    }
+
+    async function saveNewMole(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveMoleBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const file = document.getElementById('newPhotoInput').files?.[0];
+        const sizeMm = parseFloat(document.getElementById('newSize').value) || null;
+        const photos = [];
+        if (capturedNewDataUrl || file) {
+          const dataUrl = capturedNewDataUrl || await compressImage(file);
+          photos.push({ id: 'p_' + Date.now(), date: new Date().toISOString().slice(0,10), sizeMm, notes: 'Baseline photo', abcde: {A:false,B:false,C:false,D:false,E:false}, dataUrl });
+        }
+        const m = {
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+          name: document.getElementById('newName').value.trim(),
+          region: document.getElementById('newRegion').value.trim(),
+          status: document.getElementById('newStatus').value,
+          intervalDays: parseInt(document.getElementById('newInterval').value, 10) || 90,
+          notes: document.getElementById('newNotes').value.trim(),
+          view: pendingPin.view, x: pendingPin.x, y: pendingPin.y,
+          createdAt: Date.now(), photos
+        };
+        await dbPut(m);
+        closeModal('addMoleModal');
+        await refreshAll();
+        showToast('Mole pin saved');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save Mole';
+      }
+    }
+
+    /* ============================================================
+       7. LIVE AI SMART CAMERA COACH (Focus, Distance, Light, Center)
+       ============================================================ */
+    async function openSmartCamera(target) {
+      camTarget = target;
+      const modal = document.getElementById('smartCameraModal');
+      const fallback = document.getElementById('camFallbackBox');
+      const video = document.getElementById('camVideo');
+      const ghostImg = document.getElementById('camGhostOverlay');
+      const ghostBtn = document.getElementById('camGhostBtn');
+
+      fallback.style.display = 'none';
+      video.style.display = 'block';
+      modal.classList.add('open');
+
+      if (target === 'follow' && activeMoleId) {
+        const m = moles.find(x => x.id === activeMoleId);
+        const latest = m ? getLatestPhoto(m) : null;
+        if (latest) {
+          ghostImg.src = latest.dataUrl;
+          camGhostEnabled = true;
+          ghostImg.style.display = 'block';
+          ghostBtn.style.display = 'inline-block';
+          ghostBtn.textContent = 'Ghost: On';
+        } else {
+          ghostImg.style.display = 'none';
+          ghostBtn.style.display = 'none';
+        }
+      } else {
+        ghostImg.style.display = 'none';
+        ghostBtn.style.display = 'none';
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        video.style.display = 'none';
+        fallback.style.display = 'flex';
+        updateCameraCoachUI({ prompt: 'Use Photo Library fallback', state: 'warn', focus: 'N/A', fState: '', dist: 'N/A', dState: '', light: 'N/A', lState: '', score: 0 });
+        return;
+      }
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        video.srcObject = camStream;
+        await video.play();
+        if (camLoopId) clearInterval(camLoopId);
+        camLoopId = setInterval(analyzeCameraFrame, 145);
+      } catch (err) {
+        video.style.display = 'none';
+        fallback.style.display = 'flex';
+        updateCameraCoachUI({ prompt: 'Camera blocked — tap Library', state: 'warn', focus: 'N/A', fState: '', dist: 'N/A', dState: '', light: 'N/A', lState: '', score: 0 });
+      }
+    }
+
+    function closeSmartCamera() {
+      if (camLoopId) { clearInterval(camLoopId); camLoopId = null; }
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      document.getElementById('camVideo').srcObject = null;
+      document.getElementById('smartCameraModal').classList.remove('open');
+    }
+
+    function toggleCamGhost() {
+      camGhostEnabled = !camGhostEnabled;
+      document.getElementById('camGhostOverlay').style.display = camGhostEnabled ? 'block' : 'none';
+      document.getElementById('camGhostBtn').textContent = camGhostEnabled ? 'Ghost: On' : 'Ghost: Off';
+    }
+
+    function triggerLibraryFallback() {
+      const inputId = camTarget === 'follow' ? 'followInput' : 'newPhotoInput';
+      closeSmartCamera();
+      document.getElementById(inputId).click();
+    }
+
+    function analyzeCameraFrame() {
+      const video = document.getElementById('camVideo');
+      if (!video.videoWidth || !video.videoHeight) return;
+      const sz = 160;
+      camCanvas.width = sz; camCanvas.height = sz;
+      const side = Math.min(video.videoWidth, video.videoHeight);
+      const sx = (video.videoWidth - side) / 2;
+      const sy = (video.videoHeight - side) / 2;
+      camCtx.drawImage(video, sx, sy, side, side, 0, 0, sz, sz);
+      const data = camCtx.getImageData(0, 0, sz, sz).data;
+
+      const cx0 = sz / 2, cy0 = sz / 2, r = sz * 0.32, r2 = r * r;
+      const gray = new Float32Array(sz * sz);
+      let lumSum = 0, blown = 0, retPixels = 0, skinLumSum = 0, skinCount = 0;
+
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          const i = (y * sz + x) * 4;
+          const g = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+          gray[y * sz + x] = g;
+          const d2 = (x - cx0) ** 2 + (y - cy0) ** 2;
+          if (d2 <= r2) {
+            lumSum += g; retPixels++;
+            if (g > 242) blown++;
+            if (d2 >= r2 * 0.68) { skinLumSum += g; skinCount++; }
+          }
+        }
+      }
+
+      const avgLum = lumSum / Math.max(1, retPixels);
+      const glareRatio = blown / Math.max(1, retPixels);
+      const skinBaseline = skinLumSum / Math.max(1, skinCount || 1);
+      const thresh = skinBaseline * 0.72;
+      let lapSum = 0, lapSq = 0, lapN = 0, blobN = 0, sumX = 0, sumY = 0;
+
+      for (let y = 1; y < sz - 1; y++) {
+        for (let x = 1; x < sz - 1; x++) {
+          if ((x - cx0) ** 2 + (y - cy0) ** 2 > r2) continue;
+          const idx = y * sz + x;
+          const lap = Math.abs(4 * gray[idx] - gray[idx-1] - gray[idx+1] - gray[idx-sz] - gray[idx+sz]);
+          lapSum += lap; lapSq += lap * lap; lapN++;
+          if (gray[idx] < thresh) { blobN++; sumX += x; sumY += y; }
+        }
+      }
+
+      const meanLap = lapSum / Math.max(1, lapN);
+      const lapVar = Math.max(0, (lapSq / Math.max(1, lapN)) - meanLap * meanLap);
+      const blobRatio = blobN / Math.max(1, retPixels);
+      const offCenter = blobN > 10 ? Math.hypot((sumX / blobN) - cx0, (sumY / blobN) - cy0) / r : 0;
+
+      let light = 'Good', lState = 'ok', lOk = true;
+      if (avgLum < 68) { light = 'Too dark'; lState = 'bad'; lOk = false; }
+      else if (glareRatio > 0.14 || avgLum > 228) { light = 'Glare'; lState = 'warn'; lOk = false; }
+
+      let focus = 'Sharp', fState = 'ok', fOk = true;
+      if (lapVar < 65) { focus = 'Blurry'; fState = 'bad'; fOk = false; }
+      else if (lapVar < 120) { focus = 'Soft'; fState = 'warn'; fOk = false; }
+
+      let dist = 'Good', dState = 'ok', dOk = true;
+      if (blobRatio < 0.03) { dist = 'Too far'; dState = 'warn'; dOk = false; }
+      else if (blobRatio > 0.56) { dist = 'Too close'; dState = 'warn'; dOk = false; }
+
+      const centered = blobRatio < 0.03 || offCenter < 0.42;
+
+      let prompt = 'Ready to capture ✓', state = 'ready';
+      if (!lOk && lState === 'bad') { prompt = 'Too dark — add light'; state = 'bad'; }
+      else if (!lOk) { prompt = 'Reduce glare / angle flash'; state = 'warn'; }
+      else if (!fOk) { prompt = lapVar < 65 ? 'Hold steady — too blurry' : 'Hold steady — focusing...'; state = lapVar < 65 ? 'bad' : 'warn'; }
+      else if (!dOk) { prompt = blobRatio < 0.03 ? 'Move closer to mole' : 'Move slightly back'; state = 'warn'; }
+      else if (!centered) { prompt = 'Center the mole in ring'; state = 'warn'; }
+
+      lastCamScore = Math.round((lOk ? 30 : 12) + (fOk ? 35 : (lapVar > 50 ? 18 : 8)) + (dOk ? 25 : 10) + (centered ? 10 : 3));
+      updateCameraCoachUI({ prompt, state, focus, fState, dist, dState, light, lState, score: lastCamScore });
+    }
+
+    function updateCameraCoachUI(res) {
+      const pill = document.getElementById('camCoachPill');
+      const svgWrap = document.getElementById('camReticleSvg');
+      const ring = document.getElementById('camReticleRing');
+      const shutter = document.getElementById('camShutterBtn');
+
+      pill.textContent = res.prompt;
+      pill.className = 'cam-coach-pill ' + (res.state === 'ready' ? 'ready' : res.state === 'bad' ? 'bad' : '');
+      svgWrap.className = 'cam-reticle-svg ' + (res.state === 'ready' ? 'ready' : '');
+      ring.setAttribute('stroke', res.state === 'ready' ? '#10b981' : res.state === 'bad' ? '#ef4444' : '#f59e0b');
+      ring.setAttribute('stroke-dasharray', res.state === 'ready' ? 'none' : '10 7');
+      shutter.className = 'cam-shutter' + (res.state === 'ready' ? ' ready' : '');
+
+      const cF = document.getElementById('chipFocus');
+      const cD = document.getElementById('chipDist');
+      const cL = document.getElementById('chipLight');
+      cF.textContent = 'Focus: ' + res.focus; cF.className = 'cam-chip ' + res.fState;
+      cD.textContent = 'Distance: ' + res.dist; cD.className = 'cam-chip ' + res.dState;
+      cL.textContent = 'Light: ' + res.light; cL.className = 'cam-chip ' + res.lState;
+    }
+
+    function snapSmartPhoto() {
+      const video = document.getElementById('camVideo');
+      if (!video.videoWidth || !video.videoHeight) { triggerLibraryFallback(); return; }
+      const maxDim = 1200;
+      let w = video.videoWidth, h = video.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(video, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', 0.8);
+      const score = lastCamScore || 85;
+
+      const isFollow = camTarget === 'follow';
+      const previewEl = document.getElementById(isFollow ? 'followPreview' : 'newPhotoPreview');
+      const promptEl = document.getElementById(isFollow ? 'followPrompt' : 'newPhotoPrompt');
+      const badgeEl = document.getElementById(isFollow ? 'followQualityBadge' : 'newQualityBadge');
+
+      if (isFollow) capturedFollowDataUrl = dataUrl; else capturedNewDataUrl = dataUrl;
+      previewEl.src = dataUrl;
+      previewEl.style.display = 'block';
+      promptEl.style.display = 'none';
+      badgeEl.style.display = 'inline-flex';
+      badgeEl.className = 'quality-badge ' + (score >= 85 ? 'badge-stable' : score >= 65 ? 'badge-monitoring' : 'badge-flagged');
+      badgeEl.textContent = `AI Capture Score: ${score}%`;
+
+      closeSmartCamera();
+      showToast(`Captured (${score}% quality)`);
+    }
+
+    /* ============================================================
+       8. MY MOLES & DETAIL VIEW
+       ============================================================ */
+    function setListFilter(f) {
+      listFilter = f;
+      document.querySelectorAll('#listFilterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+      renderMoleList();
+    }
+
+    function renderMoleList() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const box = document.getElementById('moleListContainer');
+      const items = moles.filter(m => {
+        if (listFilter === 'overdue' && !isOverdue(m)) return false;
+        if (['flagged','monitoring','stable'].includes(listFilter) && m.status !== listFilter) return false;
+        if (q && !(m.name + ' ' + m.region + ' ' + (m.notes || '')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!items.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);padding:28px 16px;">No moles match this filter. Tap the Body Map to add one.</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map(m => {
+        const latest = getLatestPhoto(m);
+        const overdue = isOverdue(m);
+        return `
+          <div class="mole-item" onclick="openDetailModal('${m.id}')">
+            ${latest ? `<img class="mole-thumb" src="${latest.dataUrl}" alt="${escapeHtml(m.name)}" />` : `<div class="mole-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted);font-weight:700;">No Photo</div>`}
+            <div class="mole-info">
+              <div class="row">
+                <h4 class="mole-name">${escapeHtml(m.name)}</h4>
+                <span class="badge ${badgeClass(m.status)}">${badgeLabel(m.status)}</span>
+              </div>
+              <p class="mole-meta">${escapeHtml(m.region || 'Body')} • ${m.view === 'front' ? 'Front' : 'Back'} • Every ${m.intervalDays || 90}d</p>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                ${latest && latest.sizeMm ? `<span class="badge badge-gray">${latest.sizeMm} mm</span>` : ''}
+                ${overdue ? `<span class="badge badge-monitoring">Due / Overdue</span>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openDetailModal(id) {
+      const m = moles.find(x => x.id === id);
+      if (!m) return;
+      activeMoleId = id;
+      document.getElementById('detailTitle').textContent = m.name;
+      document.getElementById('detailMeta').textContent = `${m.region || 'Body'} • ${m.view === 'front' ? 'Front' : 'Back'} View • Check every ${m.intervalDays || 90}d`;
+      document.getElementById('detailStatusSelect').value = m.status;
+      document.getElementById('detailNotes').textContent = m.notes || 'No notes added.';
+      const photos = [...(m.photos || [])].sort((a, b) => new Date(b.date) - new Date(a.date));
+      document.getElementById('detailCompareBtn').disabled = photos.length < 2;
+
+      const badges = [];
+      if (photos.length >= 2 && photos[0].sizeMm && photos[photos.length-1].sizeMm) {
+        const diff = Number((photos[0].sizeMm - photos[photos.length-1].sizeMm).toFixed(1));
+        badges.push(`<span class="badge ${diff > 0 ? 'badge-monitoring' : 'badge-stable'}">Size Δ: ${diff > 0 ? '+' : ''}${diff} mm</span>`);
+      }
+      const fLatest = countFlags(photos[0]);
+      badges.push(`<span class="badge ${fLatest > 0 ? 'badge-flagged' : 'badge-teal'}">ABCDE Trend: ${fLatest}/5</span>`);
+      if (isOverdue(m)) badges.push(`<span class="badge badge-monitoring">Check Overdue</span>`);
+      document.getElementById('detailBadges').innerHTML = badges.join('');
+
+      document.getElementById('detailTimeline').innerHTML = photos.length ? photos.map(p => {
+        const fl = p.abcde ? ['A','B','C','D','E'].filter(k => p.abcde[k]) : [];
+        return `
+          <div style="display:flex;gap:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;">
+            <img src="${p.dataUrl}" style="width:66px;height:66px;border-radius:10px;object-fit:cover;flex-shrink:0;" alt="Entry" />
+            <div style="flex:1;min-width:0;">
+              <div class="row"><strong style="font-size:12px;">${formatDate(p.date)}</strong><span style="font-size:11px;font-weight:700;color:var(--primary);">${p.sizeMm ? p.sizeMm + ' mm' : ''}</span></div>
+              <p style="font-size:11px;color:var(--text-secondary);margin:2px 0 4px;">${escapeHtml(p.notes || '')}</p>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                ${fl.length ? fl.map(k => `<span class="badge badge-flagged">${k}</span>`).join('') : `<span class="badge badge-gray">No ABCDE flags</span>`}
+              </div>
+            </div>
+          </div>`;
+      }).join('') : `<p style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">No photos yet.</p>`;
+
+      openModal('detailModal');
+    }
+
+    async function updateMoleStatus(id, status) {
+      const m = moles.find(x => x.id === id);
+      if (!m) return;
+      m.status = status;
+      await dbPut(m);
+      await refreshAll();
+      showToast('Status updated');
+    }
+
+    async function deleteActiveMole() {
+      if (!activeMoleId) return;
+      await dbDelete(activeMoleId);
+      closeModal('detailModal');
+      await refreshAll();
+      showToast('Mole deleted');
+    }
+
+    function openAddPhotoModal(id) {
+      activeMoleId = id;
+      capturedFollowDataUrl = null;
+      const m = moles.find(x => x.id === id);
+      document.getElementById('followInput').value = '';
+      document.getElementById('followPreview').style.display = 'none';
+      document.getElementById('followPrompt').style.display = 'block';
+      document.getElementById('followQualityBadge').style.display = 'none';
+      document.getElementById('followDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('followSize').value = '';
+      document.getElementById('followNotes').value = '';
+      ['fA','fB','fC','fD','fE'].forEach(k => document.getElementById(k).checked = false);
+
+      const latest = m ? getLatestPhoto(m) : null;
+      const ghost = document.getElementById('followGhost');
+      const gCtrl = document.getElementById('ghostControls');
+      if (latest) {
+        ghost.src = latest.dataUrl;
+        ghost.style.display = 'block';
+        gCtrl.style.display = 'block';
+        document.getElementById('ghostCheck').checked = true;
+      } else {
+        ghost.style.display = 'none';
+        gCtrl.style.display = 'none';
+      }
+      openModal('addPhotoModal');
+    }
+
+    async function saveFollowUpPhoto(e) {
+      e.preventDefault();
+      const m = moles.find(x => x.id === activeMoleId);
+      const file = document.getElementById('followInput').files?.[0];
+      if (!m || (!capturedFollowDataUrl && !file)) { showToast('Please capture or choose a photo first'); return; }
+      const dataUrl = capturedFollowDataUrl || await compressImage(file);
+      m.photos = m.photos || [];
+      m.photos.push({
+        id: 'p_' + Date.now(),
+        date: document.getElementById('followDate').value,
+        sizeMm: parseFloat(document.getElementById('followSize').value) || null,
+        notes: document.getElementById('followNotes').value.trim(),
+        abcde: {
+          A: document.getElementById('fA').checked,
+          B: document.getElementById('fB').checked,
+          C: document.getElementById('fC').checked,
+          D: document.getElementById('fD').checked,
+          E: document.getElementById('fE').checked
+        },
+        dataUrl
+      });
+      await dbPut(m);
+      closeModal('addPhotoModal');
+      await refreshAll();
+      openDetailModal(m.id);
+      showToast('Follow-up photo saved');
+    }
+
+    /* ============================================================
+       9. COMPARE + SMART AUTO-ALIGN & CHANGE ANALYSIS
+       ============================================================ */
+    function jumpToCompare(id) {
+      switchTab('compare');
+      populateCompareSelect(id);
+      runSmartComparison();
+    }
+
+    function populateCompareSelect(preferredId) {
+      const sel = document.getElementById('compareMoleSelect');
+      const prev = preferredId || sel.value;
+      const withPhotos = moles.filter(m => (m.photos || []).length >= 2);
+      if (!withPhotos.length) {
+        sel.innerHTML = `<option value="">Add at least 2 photos to compare</option>`;
+        document.getElementById('comparePhotoA').innerHTML = '';
+        document.getElementById('comparePhotoB').innerHTML = '';
+        return;
+      }
+      sel.innerHTML = withPhotos.map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${m.photos.length} photos)</option>`).join('');
+      if (withPhotos.some(m => m.id === prev)) sel.value = prev;
+      onCompareMoleChange();
+    }
+
+    function onCompareMoleChange() {
+      const m = moles.find(x => x.id === document.getElementById('compareMoleSelect').value);
+      const selA = document.getElementById('comparePhotoA');
+      const selB = document.getElementById('comparePhotoB');
+      if (!m || !m.photos || m.photos.length < 2) { selA.innerHTML = ''; selB.innerHTML = ''; return; }
+      const sorted = [...m.photos].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const opts = sorted.map(p => `<option value="${p.id}">${formatDate(p.date)}${p.sizeMm ? ' ('+p.sizeMm+'mm)' : ''}</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = sorted[0].id;
+      selB.value = sorted[sorted.length - 1].id;
+      runSmartComparison();
+    }
+
+    function setCompareMode(mode) {
+      compareMode = mode;
+      document.querySelectorAll('[data-cmode]').forEach(b => b.classList.toggle('active', b.dataset.cmode === mode));
+      document.getElementById('diffSensitivityRow').style.display = mode === 'heatmap' ? 'block' : 'none';
+      renderCompareStage();
+    }
+
+    function updateFineTune() {
+      fineTune.scale = parseFloat(document.getElementById('ftScale').value);
+      fineTune.rot = parseFloat(document.getElementById('ftRot').value);
+      fineTune.x = parseFloat(document.getElementById('ftX').value);
+      fineTune.y = parseFloat(document.getElementById('ftY').value);
+      document.getElementById('ftScaleVal').textContent = fineTune.scale.toFixed(2) + '×';
+      document.getElementById('ftRotVal').textContent = fineTune.rot + '°';
+      document.getElementById('ftXVal').textContent = fineTune.x + 'px';
+      document.getElementById('ftYVal').textContent = fineTune.y + 'px';
+      renderCompareStage();
+    }
+
+    function resetFineTune() {
+      document.getElementById('ftScale').value = 1;
+      document.getElementById('ftRot').value = 0;
+      document.getElementById('ftX').value = 0;
+      document.getElementById('ftY').value = 0;
+      updateFineTune();
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function analyzeLesion(img) {
+      const sz = 256;
+      const c = document.createElement('canvas');
+      c.width = sz; c.height = sz;
+      const ctx = c.getContext('2d');
+      const s = Math.min(img.width, img.height);
+      const sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+      ctx.drawImage(img, sx, sy, s, s, 0, 0, sz, sz);
+      const data = ctx.getImageData(0, 0, sz, sz).data;
+
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          if (x < sz * 0.12 || x > sz * 0.88 || y < sz * 0.12 || y > sz * 0.88) {
+            const i = (y * sz + x) * 4;
+            rSum += data[i]; gSum += data[i+1]; bSum += data[i+2]; count++;
+          }
+        }
+      }
+      const skinR = rSum / Math.max(1, count);
+      const skinG = gSum / Math.max(1, count);
+      const skinB = bSum / Math.max(1, count);
+      const skinLum = 0.299 * skinR + 0.587 * skinG + 0.114 * skinB;
+
+      const thresh = skinLum * 0.72;
+      const mask = new Uint8Array(sz * sz);
+      let area = 0, sumX = 0, sumY = 0;
+      let minX = sz, minY = sz, maxX = 0, maxY = 0;
+      let lrSum = 0, lgSum = 0, lbSum = 0;
+
+      for (let y = 8; y < sz - 8; y++) {
+        for (let x = 8; x < sz - 8; x++) {
+          const idx = y * sz + x;
+          const i = idx * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+          if (lum < thresh) {
+            mask[idx] = 1;
+            area++; sumX += x; sumY += y;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            lrSum += data[i]; lgSum += data[i+1]; lbSum += data[i+2];
+          }
+        }
+      }
+      if (area < 40) return { found: false, cx: 0.5, cy: 0.5, boxSize: 0.5, areaRatio: 0, irregularity: 1, colorStd: 0, skinRGB: [skinR, skinG, skinB] };
+
+      const cx = (sumX / area) / sz, cy = (sumY / area) / sz;
+      const boxSize = Math.max(0.2, Math.max((maxX - minX) / sz, (maxY - minY) / sz));
+      let perim = 0, varSum = 0;
+      const meanR = lrSum / area, meanG = lgSum / area, meanB = lbSum / area;
+      for (let y = 8; y < sz - 8; y++) {
+        for (let x = 8; x < sz - 8; x++) {
+          const idx = y * sz + x;
+          if (!mask[idx]) continue;
+          if (!mask[idx-1] || !mask[idx+1] || !mask[idx-sz] || !mask[idx+sz]) perim++;
+          const i = idx * 4;
+          varSum += Math.pow(data[i]-meanR, 2) + Math.pow(data[i+1]-meanG, 2) + Math.pow(data[i+2]-meanB, 2);
+        }
+      }
+      return {
+        found: true, cx, cy, boxSize,
+        areaRatio: area / (sz * sz),
+        irregularity: (perim * perim) / Math.max(1, 4 * Math.PI * area),
+        colorStd: Math.sqrt(varSum / (area * 3)),
+        skinRGB: [skinR, skinG, skinB]
+      };
+    }
+
+    function buildNormalizedCanvas(img, info, targetSkinRGB, doAlign, doNormLight) {
+      const c = document.createElement('canvas');
+      c.width = CV_SIZE; c.height = CV_SIZE;
+      const ctx = c.getContext('2d');
+      const s = Math.min(img.width, img.height);
+      const sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+
+      if (doAlign && info.found) {
+        ctx.fillStyle = `rgb(${Math.round(info.skinRGB[0])},${Math.round(info.skinRGB[1])},${Math.round(info.skinRGB[2])})`;
+        ctx.fillRect(0, 0, CV_SIZE, CV_SIZE);
+        const scale = Math.max(0.6, Math.min(2.6, 0.42 / info.boxSize));
+        const drawSize = CV_SIZE * scale;
+        ctx.drawImage(img, sx, sy, s, s, CV_SIZE * 0.5 - info.cx * drawSize, CV_SIZE * 0.5 - info.cy * drawSize, drawSize, drawSize);
+      } else {
+        ctx.drawImage(img, sx, sy, s, s, 0, 0, CV_SIZE, CV_SIZE);
+      }
+
+      if (doNormLight && targetSkinRGB) {
+        const imgData = ctx.getImageData(0, 0, CV_SIZE, CV_SIZE);
+        const d = imgData.data;
+        const rGain = Math.max(0.75, Math.min(1.3, targetSkinRGB[0] / Math.max(10, info.skinRGB[0])));
+        const gGain = Math.max(0.75, Math.min(1.3, targetSkinRGB[1] / Math.max(10, info.skinRGB[1])));
+        const bGain = Math.max(0.75, Math.min(1.3, targetSkinRGB[2] / Math.max(10, info.skinRGB[2])));
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = Math.min(255, Math.max(0, d[i] * rGain));
+          d[i+1] = Math.min(255, Math.max(0, d[i+1] * gGain));
+          d[i+2] = Math.min(255, Math.max(0, d[i+2] * bGain));
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      return c;
+    }
+
+    async function runSmartComparison() {
+      const m = moles.find(x => x.id === document.getElementById('compareMoleSelect').value);
+      const vp = document.getElementById('compareViewport');
+      const metricsPanel = document.getElementById('cvMetricsPanel');
+      if (!m || !m.photos || m.photos.length < 2) {
+        vp.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:24px 8px;">Select a mole with at least 2 photos to compare.</p>`;
+        document.getElementById('compareIntervalBadge').textContent = 'Select 2 photos';
+        metricsPanel.style.display = 'none';
+        return;
+      }
+      const pA = m.photos.find(p => p.id === document.getElementById('comparePhotoA').value) || m.photos[0];
+      const pB = m.photos.find(p => p.id === document.getElementById('comparePhotoB').value) || m.photos[m.photos.length - 1];
+      const days = Math.abs(Math.round((new Date(pB.date) - new Date(pA.date)) / 86400000));
+      document.getElementById('compareIntervalBadge').textContent = `${days}d apart`;
+
+      const [imgA, imgB] = await Promise.all([loadImage(pA.dataUrl), loadImage(pB.dataUrl)]);
+      const infoA = analyzeLesion(imgA), infoB = analyzeLesion(imgB);
+      const doAlign = document.getElementById('smartAlignToggle').checked;
+      const doNorm = document.getElementById('normLightToggle').checked;
+
+      const cA = buildNormalizedCanvas(imgA, infoA, infoA.skinRGB, doAlign, false);
+      const cB = buildNormalizedCanvas(imgB, infoB, infoA.skinRGB, doAlign, doNorm);
+
+      cvState = {
+        dateA: formatDate(pA.date), dateB: formatDate(pB.date),
+        alignedA: cA.toDataURL('image/jpeg', 0.88), alignedB: cB.toDataURL('image/jpeg', 0.88),
+        canvasA: cA, canvasB: cB
+      };
+
+      if (infoA.found && infoB.found) {
+        metricsPanel.style.display = 'grid';
+        const areaPct = Math.round(((infoB.areaRatio - infoA.areaRatio) / Math.max(0.001, infoA.areaRatio)) * 100);
+        const borderDelta = Number((infoB.irregularity - infoA.irregularity).toFixed(2));
+        const colorDelta = Math.round(infoB.colorStd - infoA.colorStd);
+
+        const elArea = document.getElementById('metricArea');
+        elArea.textContent = (areaPct > 0 ? '+' : '') + areaPct + '%';
+        elArea.className = 'metric-val ' + (Math.abs(areaPct) > 25 ? 'alert' : Math.abs(areaPct) > 12 ? 'warn' : 'ok');
+
+        const elBorder = document.getElementById('metricBorder');
+        elBorder.textContent = (borderDelta > 0 ? '+' : '') + borderDelta;
+        elBorder.className = 'metric-val ' + (borderDelta > 0.35 ? 'alert' : borderDelta > 0.15 ? 'warn' : 'ok');
+
+        const elColor = document.getElementById('metricColor');
+        elColor.textContent = (colorDelta > 0 ? '+' : '') + colorDelta;
+        elColor.className = 'metric-val ' + (Math.abs(colorDelta) > 12 ? 'alert' : Math.abs(colorDelta) > 6 ? 'warn' : 'ok');
+      } else {
+        metricsPanel.style.display = 'none';
+      }
+
+      document.getElementById('cvStatusLine').textContent =
+        `Normalized 512×512 frame • Orig: ${imgA.width}×${imgA.height} vs ${imgB.width}×${imgB.height}` +
+        (doAlign ? ' • Auto-centered' : '') + (doNorm ? ' • Lighting matched' : '');
+      renderCompareStage();
+    }
+
+    function fineTuneCssTransform() {
+      return `transform: translate(${fineTune.x}px, ${fineTune.y}px) scale(${fineTune.scale}) rotate(${fineTune.rot}deg); transform-origin: center center;`;
+    }
+
+    function renderCompareStage() {
+      const vp = document.getElementById('compareViewport');
+      if (!cvState.alignedA || !cvState.alignedB) return;
+
+      if (compareMode === 'side') {
+        vp.innerHTML = `
+          <div class="compare-grid">
+            <div class="compare-img-box"><img src="${cvState.alignedA}" alt="Baseline"/><span class="compare-label">A • ${cvState.dateA}</span></div>
+            <div class="compare-img-box"><img src="${cvState.alignedB}" style="${fineTuneCssTransform()}" alt="Follow-up"/><span class="compare-label">B • ${cvState.dateB}</span></div>
+          </div>`;
+      } else if (compareMode === 'curtain') {
+        vp.innerHTML = `
+          <div id="curtainStage" class="overlay-stage">
+            <img src="${cvState.alignedA}" alt="Baseline" />
+            <img id="curtainTop" src="${cvState.alignedB}" alt="Follow-up" style="clip-path:inset(0 0 0 ${curtainPct}%); ${fineTuneCssTransform()}" />
+            <div id="curtainHandle" class="curtain-handle" style="left:${curtainPct}%;"><div class="curtain-knob">↔</div></div>
+            <span class="compare-label">Drag to compare</span>
+          </div>`;
+        const stage = document.getElementById('curtainStage');
+        const move = (clientX) => {
+          const r = stage.getBoundingClientRect();
+          curtainPct = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+          document.getElementById('curtainTop').style.clipPath = `inset(0 0 0 ${curtainPct}%)`;
+          document.getElementById('curtainHandle').style.left = curtainPct + '%';
+        };
+        let down = false;
+        stage.addEventListener('pointerdown', (e) => { down = true; move(e.clientX); });
+        window.addEventListener('pointermove', (e) => { if (down) move(e.clientX); });
+        window.addEventListener('pointerup', () => { down = false; });
+      } else if (compareMode === 'fade') {
+        vp.innerHTML = `
+          <div class="overlay-stage" style="margin-bottom:8px;">
+            <img src="${cvState.alignedA}" alt="Baseline" />
+            <img id="fadeTop" src="${cvState.alignedB}" alt="Follow-up" style="opacity:${fadeAlpha}; ${fineTuneCssTransform()}" />
+            <span class="compare-label">Cross-Fade</span>
+          </div>
+          <input type="range" min="0" max="100" value="${Math.round(fadeAlpha*100)}" oninput="fadeAlpha=this.value/100; document.getElementById('fadeTop').style.opacity=fadeAlpha;" style="width:100%;accent-color:var(--primary);" />`;
+      } else {
+        vp.innerHTML = `<div class="overlay-stage"><canvas id="diffCanvas"></canvas><span class="compare-label">Post-Alignment Diff Heatmap</span></div>`;
+        drawPostAlignmentHeatmap(document.getElementById('diffCanvas'), parseInt(document.getElementById('diffSensitivity').value, 10));
+      }
+    }
+
+    function drawPostAlignmentHeatmap(canvas, threshold) {
+      const size = 320;
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const tmpA = document.createElement('canvas'); tmpA.width = size; tmpA.height = size;
+      tmpA.getContext('2d').drawImage(cvState.canvasA, 0, 0, size, size);
+      const dA = tmpA.getContext('2d').getImageData(0, 0, size, size).data;
+
+      const tmpB = document.createElement('canvas'); tmpB.width = size; tmpB.height = size;
+      const bCtx = tmpB.getContext('2d');
+      bCtx.save();
+      bCtx.translate(size / 2 + fineTune.x * (size / CV_SIZE), size / 2 + fineTune.y * (size / CV_SIZE));
+      bCtx.rotate((fineTune.rot * Math.PI) / 180);
+      bCtx.scale(fineTune.scale, fineTune.scale);
+      bCtx.drawImage(cvState.canvasB, -size / 2, -size / 2, size, size);
+      bCtx.restore();
+      const dB = bCtx.getImageData(0, 0, size, size).data;
+
+      const out = ctx.createImageData(size, size);
+      for (let i = 0; i < dA.length; i += 4) {
+        const diff = (Math.abs(dA[i]-dB[i]) + Math.abs(dA[i+1]-dB[i+1]) + Math.abs(dA[i+2]-dB[i+2])) / 3;
+        if (diff > threshold) {
+          out.data[i] = 220; out.data[i+1] = 38; out.data[i+2] = 38; out.data[i+3] = 220;
+        } else {
+          const g = (dB[i] + dB[i+1] + dB[i+2]) / 3;
+          out.data[i] = g; out.data[i+1] = g; out.data[i+2] = g; out.data[i+3] = 255;
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+    }
+
+    /* ============================================================
+       10. BACKUP, RESTORE & PRINTABLE REPORT
+       ============================================================ */
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ app: 'MoleTracker', exportedAt: new Date().toISOString(), moles }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `moletracker-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Backup exported');
+    }
+
+    async function importBackup(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.moles)) throw new Error('Invalid format');
+        for (const m of data.moles) await dbPut(m);
+        await refreshAll();
+        showToast(`Imported ${data.moles.length} mole(s)`);
+      } catch (e) { showToast('Invalid backup JSON file'); }
+      ev.target.value = '';
+    }
+
+    async function confirmClearAll() {
+      await dbClear();
+      await refreshAll();
+      showToast('All data cleared');
+    }
+
+    function openPrintReport(singleId) {
+      const list = singleId ? moles.filter(m => m.id === singleId) : moles;
+      document.getElementById('printContent').innerHTML = `
+        <h1 style="font-size:20px;margin:0 0 4px;">MoleTracker — Dermatologist Summary</h1>
+        <p style="font-size:12px;color:#64748b;margin:0 0 14px;">Generated ${new Date().toLocaleDateString()} • ${list.length} mole(s) • Personal tracking record only (not a diagnosis).</p>
+        ${list.map(m => {
+          const ps = [...(m.photos || [])].sort((a,b)=>new Date(a.date)-new Date(b.date));
+          return `
+            <div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;break-inside:avoid;">
+              <div class="row"><strong>${escapeHtml(m.name)}</strong><span class="badge ${badgeClass(m.status)}">${badgeLabel(m.status)}</span></div>
+              <p style="font-size:11px;color:#475569;margin:2px 0 8px;">${escapeHtml(m.region||'Body')} • ${m.view} view • ${escapeHtml(m.notes||'')}</p>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                ${ps.map(p => `<div><img src="${p.dataUrl}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;"/><div style="font-size:10px;margin-top:3px;"><strong>${formatDate(p.date)}</strong> ${p.sizeMm ? '• '+p.sizeMm+'mm':''}</div></div>`).join('')}
+              </div>
+            </div>`;
+        }).join('')}`;
+      document.getElementById('printOverlay').classList.add('open');
+    }
+
+    /* ============================================================
+       11. INIT
+       ============================================================ */
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      initCustomAppIcons();
+      await openDB();
+      initMapGestures();
+      const existing = await dbGetAll();
+      if (!existing.length) await seedDemoData();
+      await refreshAll();
+    });
+  </script>
+</body>
+</html>
